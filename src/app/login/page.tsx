@@ -3,10 +3,8 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Sparkles, ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { motion } from 'framer-motion';
+import { ArrowRight, ShieldCheck, ArrowLeft } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
@@ -63,43 +61,73 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-[#f9fafb] px-4 py-12">
-      <div className="w-full max-w-md space-y-6">
+    <div className="relative min-h-screen flex flex-col justify-center items-center bg-[#09090b] text-zinc-50 px-4 py-12 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(245,158,11,0.08),transparent)]"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-md space-y-6"
+      >
         <div className="flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to FounderConnect AI
+            Back to FounderConnect
           </Link>
         </div>
 
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            FounderConnect AI
-          </h1>
-          <p className="text-sm text-slate-500 max-w-sm">
+        <div className="flex flex-col items-center text-center space-y-2.5">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-6 w-6 text-zinc-100 transition-transform duration-200 group-hover:scale-105"
+            >
+              <circle cx="6.5" cy="17.5" r="2.75" stroke="currentColor" strokeWidth="2" />
+              <circle cx="17.5" cy="6.5" r="2.75" fill="currentColor" />
+              <path
+                d="M8.6 15.4L15.4 8.6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M7 7.5C10.5 7.5 16.5 13.5 16.5 17"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeOpacity="0.4"
+              />
+            </svg>
+            <span className="text-xl font-semibold tracking-[-0.025em] text-zinc-50">
+              FounderConnect
+            </span>
+          </Link>
+          <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
             Discover relevant Indian startups, understand why founders match your background, and send grounded cold outreach.
           </p>
         </div>
 
-        <Card className="border-slate-200/90 shadow-sm">
-          <CardHeader className="pb-4">
-            <div className="flex rounded-lg bg-slate-100 p-1 mb-2">
+        <div className="rounded-2xl border border-zinc-800 bg-[#111114] p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.7)] space-y-5">
+          <div className="space-y-1.5">
+            <div className="flex rounded-xl bg-zinc-900 border border-zinc-800/80 p-1 mb-4">
               <button
                 type="button"
                 onClick={() => {
                   setMode('signup');
                   setError('');
                 }}
-                className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
                   mode === 'signup'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-zinc-800 text-zinc-50 shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 Create Account
@@ -110,94 +138,100 @@ function LoginForm() {
                   setMode('login');
                   setError('');
                 }}
-                className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
                   mode === 'login'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-zinc-800 text-zinc-50 shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 Sign In
               </button>
             </div>
-            <CardTitle className="text-base">
+            <h1 className="text-base font-semibold text-zinc-100">
               {mode === 'signup' ? 'Get started with your profile' : 'Welcome back'}
-            </CardTitle>
-            <CardDescription>
+            </h1>
+            <p className="text-xs text-zinc-400">
               {mode === 'signup'
                 ? 'Create your candidate workspace to upload your CV and match with founders.'
                 : 'Sign in to access your saved leads and outreach drafts.'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'signup' && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-700">Full Name</label>
-                  <Input
-                    type="text"
-                    required
-                    placeholder="e.g. Aarav Sharma"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                  />
-                </div>
-              )}
+            </p>
+          </div>
 
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && (
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Email Address</label>
-                <Input
-                  type="email"
+                <label className="text-xs font-medium text-zinc-300">Full Name</label>
+                <input
+                  type="text"
                   required
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g. Aarav Sharma"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="flex h-9 w-full rounded-lg border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/15"
                 />
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Password</label>
-                <Input
-                  type="password"
-                  required
-                  minLength={6}
-                  placeholder="Minimum 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-
-              {error && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                  {error}
-                </div>
-              )}
-
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading
-                  ? 'Please wait...'
-                  : mode === 'signup'
-                    ? 'Create Account & Upload CV'
-                    : 'Sign In'}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </form>
-
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-slate-50 p-2.5 text-[11px] text-slate-500">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-600" />
-              <span>
-                Test-send safety enabled: emails are never sent automatically to real founders.
-              </span>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-300">Email Address</label>
+              <input
+                type="email"
+                required
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex h-9 w-full rounded-lg border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/15"
+              />
             </div>
-          </CardContent>
-        </Card>
-      </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-300">Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="Minimum 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="flex h-9 w-full rounded-lg border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none focus:ring-2 focus:ring-amber-400/15"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 text-sm font-medium text-zinc-950 hover:bg-white active:scale-[0.985] transition-all disabled:opacity-50"
+            >
+              {loading
+                ? 'Please wait...'
+                : mode === 'signup'
+                  ? 'Create Account & Upload CV'
+                  : 'Sign In'}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <div className="flex items-center gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/50 p-2.5 text-[11px] text-zinc-400">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+            <span>
+              Test-send safety enabled: emails are never sent automatically to real founders.
+            </span>
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f9fafb]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#09090b]" />}>
       <LoginForm />
     </Suspense>
   );
