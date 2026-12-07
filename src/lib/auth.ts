@@ -1,0 +1,82 @@
+import crypto from 'crypto';
+import { cookies } from 'next/headers';
+import { queryOne } from '@/lib/db';
+
+const COOKIE_NAME = 'fc_session';
+const SECRET = process.env.AUTH_SECRET || 'dev-founderconnect-secret-change-in-production';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+}
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string): boolean {
+  const [salt, key] = stored.split(':');
+  if (!salt || !key) return false;
+  const hashBuffer = crypto.scryptSync(password, salt, 64);
+  const keyBuffer = Buffer.from(key, 'hex');
+  if (hashBuffer.length !== keyBuffer.length) return false;
+  return crypto.timingSafeEqual(hashBuffer, keyBuffer);
+}
+
+export function createSessionToken(userId: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ uid: userId, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifySessionToken(token: string): { uid: string } | null {
+  try {
+    const [payload, sig] = token.split('.');
+    if (!payload || !sig) return null;
+    const expected = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!decoded.uid || !decoded.exp || decoded.exp < Date.now()) {
+      return null;
+    }
+    return { uid: decoded.uid };
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionCookie(token: string) {
+  cookies().set(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60,
+    secure: process.env.FORCE_HTTPS_COOKIES === 'true',
+  });
+}
+
+export function clearSessionCookie() {
+  cookies().delete(COOKIE_NAME);
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  const token = cookies().get(COOKIE_NAME)?.value;
+  if (!token) return null;
+  const parsed = verifySessionToken(token);
+  if (!parsed) return null;
+  const user = await queryOne<AuthUser>(
+    'SELECT id, email, full_name, role FROM users WHERE id = ?',
+    [parsed.uid]
+  );
+  return user;
+}
