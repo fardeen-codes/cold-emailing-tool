@@ -268,13 +268,33 @@ function seedStartupsIfEmpty(db: Database) {
   persistDb(db);
 }
 
+async function loadWasmBinary(): Promise<ArrayBuffer | undefined> {
+  const candidates = [
+    path.join(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
+    path.join(process.cwd(), 'public/sql-wasm.wasm'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      const buf = fs.readFileSync(p);
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    }
+  }
+  if (process.env.VERCEL_URL) {
+    const res = await fetch(`https://${process.env.VERCEL_URL}/sql-wasm.wasm`);
+    if (res.ok) return await res.arrayBuffer();
+  }
+  return undefined;
+}
+
 export async function getDb(): Promise<Database> {
   if (!dbPromise) {
     dbPromise = (async () => {
-      const wasmPath = path.join(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm');
-      const SQL = await initSqlJs({
-        locateFile: () => wasmPath,
-      });
+      const wasmBinary = await loadWasmBinary();
+      const SQL = await initSqlJs(
+        wasmBinary
+          ? { wasmBinary }
+          : { locateFile: (file) => `https://sql.js.org/dist/${file}` }
+      );
 
       let db: Database;
       if (fs.existsSync(DB_FILE)) {
