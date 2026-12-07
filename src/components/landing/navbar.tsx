@@ -40,49 +40,40 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             : 'max-w-6xl border-b border-transparent bg-transparent px-4 sm:px-6'
         )}
       >
-        {/* Left: Bespoke Brand Mark + Wordmark */}
+        {/* Left: Bespoke Geometric Connection Mark + Wordmark */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <div
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
             className={cn(
-              'relative flex h-7 w-7 items-center justify-center rounded-lg shadow-sm transition-all duration-200 group-hover:scale-[1.04]',
-              scrolled
-                ? 'bg-zinc-950 text-amber-400'
-                : 'border border-zinc-700/80 bg-zinc-900 text-amber-400'
+              'h-5 w-5 transition-transform duration-200 group-hover:scale-105',
+              scrolled ? 'text-zinc-950' : 'text-zinc-100'
             )}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-3.5 w-3.5"
+            <circle cx="6.5" cy="17.5" r="2.75" stroke="currentColor" strokeWidth="2" />
+            <circle cx="17.5" cy="6.5" r="2.75" fill="currentColor" />
+            <path
+              d="M8.6 15.4L15.4 8.6"
               stroke="currentColor"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="M13 5l7 7-7 7" />
-            </svg>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                'text-[14.5px] font-semibold tracking-[-0.02em] transition-colors',
-                scrolled ? 'text-zinc-950' : 'text-zinc-50'
-              )}
-            >
-              FounderConnect
-            </span>
-            <span
-              className={cn(
-                'rounded-md border px-1.5 py-[1px] text-[10px] font-semibold tracking-wide transition-colors',
-                scrolled
-                  ? 'border-amber-300 bg-amber-50 text-amber-700'
-                  : 'border-amber-400/30 bg-amber-400/10 text-amber-300'
-              )}
-            >
-              AI
-            </span>
-          </div>
+            />
+            <path
+              d="M7 7.5C10.5 7.5 16.5 13.5 16.5 17"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeOpacity="0.4"
+            />
+          </svg>
+          <span
+            className={cn(
+              'text-[15px] font-semibold tracking-[-0.025em] transition-colors',
+              scrolled ? 'text-zinc-950' : 'text-zinc-50'
+            )}
+          >
+            FounderConnect
+          </span>
         </Link>
 
         {/* Center: Pill Navigation with Sliding Hover Highlight */}

@@ -11,7 +11,6 @@ import {
   Layers,
   Minus,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { MotionReveal } from '@/components/ui/motion';
 
@@ -256,11 +255,18 @@ export function DetailsAndFooter() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-amber-400">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </div>
+                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-zinc-200">
+                  <circle cx="6.5" cy="17.5" r="2.75" stroke="currentColor" strokeWidth="2" />
+                  <circle cx="17.5" cy="6.5" r="2.75" fill="currentColor" />
+                  <path
+                    d="M8.6 15.4L15.4 8.6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
                 <span className="text-sm font-semibold tracking-tight text-zinc-100">
-                  FounderConnect AI
+                  FounderConnect
                 </span>
               </div>
               <p className="text-xs text-zinc-500">
