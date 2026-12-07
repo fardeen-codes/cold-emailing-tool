@@ -95,14 +95,14 @@ export function DetailsAndFooter() {
 
   return (
     <>
-      {/* 8. HOW IT WORKS — Connected timeline, zero cards */}
-      <section id="how-it-works" className="py-20 sm:py-28 border-t border-slate-200/70 bg-white">
+      {/* 8. HOW IT WORKS */}
+      <section id="how-it-works" className="py-20 sm:py-28 border-t border-zinc-800/80 bg-[#0b0b0e]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-14">
           <MotionReveal className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-400">
               How It Works
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-zinc-50">
               Three steps. Better conversations.
             </h2>
           </MotionReveal>
@@ -110,30 +110,30 @@ export function DetailsAndFooter() {
           <div className="relative grid grid-cols-1 md:grid-cols-3 gap-10">
             <div
               aria-hidden="true"
-              className="hidden md:block absolute top-4 left-0 right-0 h-px bg-slate-200"
+              className="hidden md:block absolute top-4 left-0 right-0 h-px bg-zinc-800"
             />
             {STEPS.map((step, idx) => (
               <MotionReveal key={step.num} delay={idx * 0.08} className="relative space-y-3">
-                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-white font-mono text-xs font-semibold text-zinc-900">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 font-mono text-xs font-semibold text-amber-400">
                   {step.num}
                 </div>
-                <h3 className="text-lg font-semibold text-slate-950 pt-1">{step.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
+                <h3 className="text-lg font-semibold text-zinc-100 pt-1">{step.title}</h3>
+                <p className="text-sm text-zinc-400 leading-relaxed">{step.description}</p>
               </MotionReveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 9. WHO IS IT FOR? — Clean 2x2 editorial grid, zero cards */}
-      <section id="for-candidates" className="py-20 sm:py-28 border-t border-slate-200/70 bg-[#f9fafb]">
+      {/* 9. WHO IS IT FOR? */}
+      <section id="for-candidates" className="py-20 sm:py-28 border-t border-zinc-800/80 bg-[#09090b]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <MotionReveal className="lg:col-span-4 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-400">
                 For Candidates
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950 leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-zinc-50 leading-tight">
                 Built for the next generation of builders.
               </h2>
             </MotionReveal>
@@ -144,10 +144,10 @@ export function DetailsAndFooter() {
                 return (
                   <MotionReveal key={item.title} delay={idx * 0.05} className="space-y-2.5">
                     <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-blue-600 shrink-0" />
-                      <h3 className="text-base font-semibold text-slate-950">{item.title}</h3>
+                      <Icon className="h-4 w-4 text-amber-400 shrink-0" />
+                      <h3 className="text-base font-semibold text-zinc-100">{item.title}</h3>
                     </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
+                    <p className="text-sm text-zinc-400 leading-relaxed">{item.description}</p>
                   </MotionReveal>
                 );
               })}
@@ -156,34 +156,34 @@ export function DetailsAndFooter() {
         </div>
       </section>
 
-      {/* 10. DIFFERENTIATION — Single unified comparison table */}
-      <section className="py-20 sm:py-28 border-t border-slate-200/70 bg-white">
+      {/* 10. DIFFERENTIATION */}
+      <section className="py-20 sm:py-28 border-t border-zinc-800/80 bg-[#0b0b0e]">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-12">
           <MotionReveal className="text-center space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-400">
               Why FounderConnect AI
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-zinc-50">
               Not another job portal.
             </h2>
           </MotionReveal>
 
-          <MotionReveal className="rounded-2xl border border-slate-200/90 overflow-hidden bg-white">
-            <div className="grid grid-cols-2 border-b border-slate-200/80 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider">
-              <div className="px-6 py-4 text-slate-500">Traditional job portals</div>
-              <div className="px-6 py-4 text-blue-600 border-l border-slate-200/80">
+          <MotionReveal className="rounded-2xl border border-zinc-800 overflow-hidden bg-[#111114]">
+            <div className="grid grid-cols-2 border-b border-zinc-800 bg-zinc-900/60 text-xs font-semibold uppercase tracking-wider">
+              <div className="px-6 py-4 text-zinc-400">Traditional job portals</div>
+              <div className="px-6 py-4 text-amber-400 border-l border-zinc-800">
                 FounderConnect AI
               </div>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-zinc-800/80">
               {COMPARISON_ROWS.map((row) => (
                 <div key={row.fc} className="grid grid-cols-1 sm:grid-cols-2 text-sm">
-                  <div className="px-6 py-4 flex items-center gap-2.5 text-slate-500">
-                    <Minus className="h-4 w-4 text-slate-300 shrink-0" />
+                  <div className="px-6 py-4 flex items-center gap-2.5 text-zinc-500">
+                    <Minus className="h-4 w-4 text-zinc-600 shrink-0" />
                     <span>{row.portal}</span>
                   </div>
-                  <div className="px-6 py-4 flex items-center gap-2.5 text-slate-900 font-medium sm:border-l border-t sm:border-t-0 border-slate-100 bg-blue-50/25">
-                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
+                  <div className="px-6 py-4 flex items-center gap-2.5 text-zinc-100 font-medium sm:border-l border-t sm:border-t-0 border-zinc-800/80 bg-amber-400/[0.03]">
+                    <Check className="h-4 w-4 text-emerald-400 shrink-0" />
                     <span>{row.fc}</span>
                   </div>
                 </div>
@@ -193,28 +193,28 @@ export function DetailsAndFooter() {
         </div>
       </section>
 
-      {/* 11. PRIVACY AND TRUST — Open editorial 2-column layout, zero card wrapper */}
-      <section id="about" className="py-20 sm:py-28 border-t border-slate-200/70 bg-[#f9fafb]">
+      {/* 11. PRIVACY AND TRUST */}
+      <section id="about" className="py-20 sm:py-28 border-t border-zinc-800/80 bg-[#09090b]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <MotionReveal className="lg:col-span-5 space-y-3">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
                 Privacy & Trust
               </p>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950 leading-tight">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-zinc-50 leading-tight">
                 Your profile. Your decisions. Your outreach.
               </h2>
             </MotionReveal>
 
-            <div className="lg:col-span-7 divide-y divide-slate-200/70 border-y border-slate-200/70">
+            <div className="lg:col-span-7 divide-y divide-zinc-800/80 border-y border-zinc-800/80">
               {TRUST_COMMITMENTS.map((item, idx) => (
                 <MotionReveal
                   key={item}
                   delay={idx * 0.04}
-                  className="py-4 flex items-center gap-3 text-sm text-slate-700"
+                  className="py-4 flex items-center gap-3 text-sm text-zinc-300"
                 >
-                  <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <Check className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span>{item}</span>
                 </MotionReveal>
               ))}
@@ -224,25 +224,25 @@ export function DetailsAndFooter() {
       </section>
 
       {/* 12. FINAL CTA SECTION */}
-      <section className="py-20 sm:py-24 bg-slate-950 text-white">
+      <section className="py-20 sm:py-24 border-t border-zinc-800/80 bg-[#0d0d10]">
         <MotionReveal className="mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.025em] leading-tight text-balance">
+          <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.025em] leading-tight text-zinc-50 text-balance">
             Your next opportunity starts with a conversation.
           </h2>
-          <p className="mx-auto max-w-xl text-sm sm:text-base text-slate-300 leading-relaxed">
+          <p className="mx-auto max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed">
             Discover startups that match your ambitions. Find the right people. Make your introduction count.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href="/login?mode=signup"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-zinc-950 hover:bg-zinc-100 active:scale-[0.985] transition-all"
+              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-zinc-50 px-6 text-sm font-medium text-zinc-950 hover:bg-white active:scale-[0.985] transition-all"
             >
               Get Started — It’s Free
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="#product"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 px-6 text-sm font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+              className="inline-flex h-11 w-full sm:w-auto items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/70 px-6 text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors"
             >
               Explore the Product
             </a>
@@ -251,46 +251,46 @@ export function DetailsAndFooter() {
       </section>
 
       {/* 13. FOOTER */}
-      <footer className="border-t border-slate-200/80 bg-white py-12">
+      <footer className="border-t border-zinc-800/80 bg-[#09090b] py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-amber-400">
                   <Sparkles className="h-3.5 w-3.5" />
                 </div>
-                <span className="text-sm font-semibold tracking-tight text-slate-950">
+                <span className="text-sm font-semibold tracking-tight text-zinc-100">
                   FounderConnect AI
                 </span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500">
                 Making meaningful startup connections easier.
               </p>
             </div>
 
-            <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
-              <a href="#product" className="hover:text-slate-950 transition-colors">
+            <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-400">
+              <a href="#product" className="hover:text-zinc-100 transition-colors">
                 Product
               </a>
-              <a href="#how-it-works" className="hover:text-slate-950 transition-colors">
+              <a href="#how-it-works" className="hover:text-zinc-100 transition-colors">
                 How It Works
               </a>
-              <a href="#about" className="hover:text-slate-950 transition-colors">
+              <a href="#about" className="hover:text-zinc-100 transition-colors">
                 About
               </a>
-              <a href="#about" className="hover:text-slate-950 transition-colors">
+              <a href="#about" className="hover:text-zinc-100 transition-colors">
                 Privacy
               </a>
-              <Link href="/login?mode=login" className="hover:text-slate-950 transition-colors">
+              <Link href="/login?mode=login" className="hover:text-zinc-100 transition-colors">
                 Terms
               </Link>
-              <Link href="/login?mode=signup" className="hover:text-slate-950 transition-colors">
+              <Link href="/login?mode=signup" className="hover:text-zinc-100 transition-colors">
                 Contact
               </Link>
             </nav>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="mt-8 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-500">
             <p>© {currentYear} FounderConnect AI. All rights reserved.</p>
             <p>Built for Indian startup discovery & thoughtful outreach.</p>
           </div>

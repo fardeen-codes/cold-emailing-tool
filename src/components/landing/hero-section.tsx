@@ -121,10 +121,10 @@ export function HeroSection() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-22">
+      <section className="relative overflow-hidden pt-16 pb-16 sm:pt-24 sm:pb-22">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(37,99,235,0.06),transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(245,158,11,0.10),transparent)]"
         />
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -135,36 +135,34 @@ export function HeroSection() {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto max-w-3xl text-center space-y-5"
           >
-            {/* <p className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              The Smarter Way to Reach Startup Founders
-            </p> */}
-
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.03em] text-slate-950 leading-[1.08] text-balance">
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] text-zinc-50 leading-[1.08] text-balance">
               Stop Applying Into the Void.{' '}
-              <span className="text-blue-600">Start Talking to Founders.</span>
+              <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-emerald-300 bg-clip-text text-transparent">
+                Start Talking to Founders.
+              </span>
             </h1>
 
-            <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="mx-auto max-w-2xl text-base sm:text-lg text-zinc-400 leading-relaxed">
               Discover India’s most promising startups, find founders who align with your skills, and create personalized outreach that helps you stand out — powered by AI.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Link
                 href="/login?mode=signup"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-zinc-950 px-6 text-sm font-medium text-white shadow-[0_1px_2px_rgba(9,9,11,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-zinc-800 active:scale-[0.985] transition-all"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-zinc-50 px-6 text-sm font-medium text-zinc-950 shadow-sm hover:bg-white active:scale-[0.985] transition-all"
               >
                 Find Your Next Opportunity
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-950 active:scale-[0.985] transition-all"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-6 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white active:scale-[0.985] transition-all"
               >
                 See How It Works
               </a>
             </div>
 
-            <p className="text-xs font-medium text-slate-500 pt-1">
+            <p className="text-xs font-medium text-zinc-500 pt-1">
               Built for ambitious builders, engineers, and future founders.
             </p>
           </motion.div>
@@ -176,39 +174,39 @@ export function HeroSection() {
             transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
             className="mt-12 sm:mt-14"
           >
-            <div className="mx-auto max-w-5xl rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_50px_-15px_rgba(15,23,42,0.09)] overflow-hidden">
+            <div className="mx-auto max-w-5xl rounded-2xl border border-zinc-800 bg-[#111114] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] overflow-hidden">
               {/* Window Chrome */}
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-900/70 px-4 py-2.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
                 </div>
-                <div className="rounded-md border border-slate-200/80 bg-white px-3 py-0.5 text-[11px] text-slate-500">
+                <div className="rounded-md border border-zinc-800 bg-zinc-950/70 px-3 py-0.5 text-[11px] text-zinc-400">
                   founderconnect.ai / discover
                 </div>
-                <span className="text-[10px] font-medium text-slate-400">
+                <span className="text-[10px] font-medium text-zinc-500">
                   Interactive preview
                 </span>
               </div>
 
               {/* Stage 1: Analyzed Candidate Profile Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-[#111114] px-5 py-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-medium text-white">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-zinc-100">
                     AS
                   </div>
                   <div className="text-xs">
-                    <span className="font-semibold text-slate-900">Aarav Sharma</span>
-                    <span className="text-slate-400 mx-1.5">•</span>
-                    <span className="text-slate-600">Profile analyzed</span>
+                    <span className="font-semibold text-zinc-100">Aarav Sharma</span>
+                    <span className="text-zinc-600 mx-1.5">•</span>
+                    <span className="text-zinc-400">Profile analyzed</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {['TypeScript', 'Next.js', 'Python', 'Docker'].map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700"
+                      className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
                     >
                       {skill}
                     </span>
@@ -217,15 +215,15 @@ export function HeroSection() {
               </div>
 
               {/* Main 2-Pane Workspace */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-zinc-800/80">
                 {/* Stage 2: Ranked Founder Discovery List */}
-                <div className="lg:col-span-5 p-4 sm:p-5 space-y-3 bg-[#fcfcfd]">
+                <div className="lg:col-span-5 p-4 sm:p-5 space-y-3 bg-[#0d0d10]">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                      <Compass className="h-3.5 w-3.5 text-blue-600" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
+                      <Compass className="h-3.5 w-3.5 text-amber-400" />
                       Ranked Founders
                     </div>
-                    <span className="text-[11px] text-slate-400">Click to inspect</span>
+                    <span className="text-[11px] text-zinc-500">Click to inspect</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -239,46 +237,47 @@ export function HeroSection() {
                             setUserInteracted(true);
                             setActiveIndex(idx);
                           }}
-                          className={`relative w-full text-left rounded-xl border p-3.5 transition-all duration-150 ${isActive
-                              ? 'border-blue-300 bg-white shadow-[0_2px_8px_rgba(37,99,235,0.08)]'
-                              : 'border-slate-200/80 bg-white/75 hover:border-slate-300 hover:bg-white'
-                            }`}
+                          className={`relative w-full text-left rounded-xl border p-3.5 transition-all duration-150 ${
+                            isActive
+                              ? 'border-amber-400/40 bg-zinc-900/90'
+                              : 'border-zinc-800/80 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/60'
+                          }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-sm font-semibold text-zinc-100">{item.name}</p>
+                              <p className="text-xs text-zinc-400">
                                 {item.role} @{' '}
-                                <span className="text-slate-700 font-medium">{item.startup}</span>
+                                <span className="text-zinc-200 font-medium">{item.startup}</span>
                               </p>
                             </div>
-                            <span className="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                            <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
                               {item.score}% match
                             </span>
                           </div>
 
-                          {/* Animated Match Bar */}
-                          <div className="mt-2.5 h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div className="mt-2.5 h-1 w-full rounded-full bg-zinc-800 overflow-hidden">
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${item.score}%` }}
                               transition={{ duration: 0.6, delay: idx * 0.1, ease: 'easeOut' }}
-                              className={`h-full rounded-full ${isActive ? 'bg-blue-600' : 'bg-slate-300'
-                                }`}
+                              className={`h-full rounded-full ${
+                                isActive ? 'bg-amber-400' : 'bg-zinc-600'
+                              }`}
                             />
                           </div>
 
-                          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-500">
                             <div className="flex items-center gap-2">
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
+                              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">
                                 {item.industry}
                               </span>
                               <span className="inline-flex items-center gap-1">
-                                <MapPin className="h-3 w-3 text-slate-400" />
+                                <MapPin className="h-3 w-3 text-zinc-500" />
                                 {item.location}
                               </span>
                             </div>
-                            <span className="text-[10px] font-medium text-slate-400">
+                            <span className="text-[10px] font-medium text-zinc-500">
                               {item.status}
                             </span>
                           </div>
@@ -289,7 +288,7 @@ export function HeroSection() {
                 </div>
 
                 {/* Stage 3 & 4: Animated Match Explanation + Personalized Email Preview */}
-                <div className="lg:col-span-7 p-4 sm:p-5 bg-white">
+                <div className="lg:col-span-7 p-4 sm:p-5 bg-[#111114]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeFounder.id}
@@ -299,55 +298,53 @@ export function HeroSection() {
                       transition={{ duration: 0.2, ease: 'easeOut' }}
                       className="space-y-4"
                     >
-                      {/* Match Explanation Panel */}
-                      <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-2">
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                            <UserCircle className="h-3.5 w-3.5 text-blue-600" />
+                          <span className="text-xs font-semibold text-zinc-100 flex items-center gap-1.5">
+                            <UserCircle className="h-3.5 w-3.5 text-amber-400" />
                             Why {activeFounder.name} ({activeFounder.startup}) matches
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-zinc-400">
                             {activeFounder.weights}
                           </span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-zinc-300">
                           {activeFounder.reasons.map((r) => (
                             <div key={r} className="flex items-center gap-1.5">
-                              <Check className="h-3 w-3 text-emerald-600 shrink-0" />
+                              <Check className="h-3 w-3 text-emerald-400 shrink-0" />
                               <span>{r}</span>
                             </div>
                           ))}
                         </div>
                       </div>
 
-                      {/* Personalized Email Preview */}
-                      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
-                            <Mail className="h-3.5 w-3.5 text-blue-600" />
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
+                          <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
+                            <Mail className="h-3.5 w-3.5 text-amber-400" />
                             Personalized Draft
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                            <span className="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                               Status: {activeFounder.status}
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-400/10 border border-emerald-400/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                               <Sparkles className="h-3 w-3" />
                               Grounded
                             </span>
                           </div>
                         </div>
-                        <div className="text-xs text-slate-500">
-                          <span className="font-medium text-slate-700">Subject:</span>{' '}
+                        <div className="text-xs text-zinc-400">
+                          <span className="font-medium text-zinc-200">Subject:</span>{' '}
                           {activeFounder.subject}
                         </div>
-                        <div className="text-xs text-slate-700 leading-relaxed space-y-2">
+                        <div className="text-xs text-zinc-300 leading-relaxed space-y-2">
                           {activeFounder.emailLines.map((line, i) => (
                             <p
                               key={i}
                               className={
                                 i === activeFounder.emailLines.length - 1
-                                  ? 'text-slate-500'
+                                  ? 'text-zinc-400'
                                   : ''
                               }
                             >
@@ -364,13 +361,13 @@ export function HeroSection() {
           </motion.div>
 
           {/* Restrained Trust / Value Strip */}
-          <div className="mt-12 pt-8 border-t border-slate-200/70 text-center space-y-4">
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-400">
+          <div className="mt-12 pt-8 border-t border-zinc-800/70 text-center space-y-4">
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">
               Built for people who want to build things.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
               {AUDIENCE_LABELS.map((label) => (
-                <span key={label} className="text-sm font-medium text-slate-600">
+                <span key={label} className="text-sm font-medium text-zinc-400">
                   {label}
                 </span>
               ))}

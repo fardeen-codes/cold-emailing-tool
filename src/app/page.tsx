@@ -21,7 +21,7 @@ export default async function LandingPage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] text-slate-950">
+    <div className="min-h-screen bg-[#09090b] text-zinc-50 selection:bg-amber-400/20 selection:text-amber-200">
       <LandingNavbar isAuthenticated={Boolean(user)} />
       <main>
         <HeroSection />
