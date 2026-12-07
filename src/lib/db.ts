@@ -9,7 +9,11 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'founderconnect.sqlite');
 
-let dbPromise: Promise<Database> | null = null;
+const globalForDb = globalThis as unknown as {
+  __fcDb?: Database;
+  __fcDbMtime?: number;
+  __fcDbInit?: Promise<Database>;
+};
 
 export function getDbMode(): 'supabase' | 'sqlite' {
   if (
@@ -28,6 +32,7 @@ function persistDb(db: Database) {
   }
   const data = db.export();
   fs.writeFileSync(DB_FILE, Buffer.from(data));
+  globalForDb.__fcDbMtime = fs.statSync(DB_FILE).mtimeMs;
 }
 
 function initSchema(db: Database) {
@@ -287,8 +292,17 @@ async function loadWasmBinary(): Promise<ArrayBuffer | undefined> {
 }
 
 export async function getDb(): Promise<Database> {
-  if (!dbPromise) {
-    dbPromise = (async () => {
+  // If another route/worker updated DB_FILE on disk, reload it
+  if (globalForDb.__fcDb && fs.existsSync(DB_FILE)) {
+    const diskMtime = fs.statSync(DB_FILE).mtimeMs;
+    if (globalForDb.__fcDbMtime && diskMtime > globalForDb.__fcDbMtime) {
+      globalForDb.__fcDbInit = undefined;
+      globalForDb.__fcDb = undefined;
+    }
+  }
+
+  if (!globalForDb.__fcDbInit) {
+    globalForDb.__fcDbInit = (async () => {
       const wasmBinary = await loadWasmBinary();
       const SQL = await initSqlJs(
         wasmBinary
@@ -300,16 +314,18 @@ export async function getDb(): Promise<Database> {
       if (fs.existsSync(DB_FILE)) {
         const buffer = fs.readFileSync(DB_FILE);
         db = new SQL.Database(buffer);
+        globalForDb.__fcDbMtime = fs.statSync(DB_FILE).mtimeMs;
       } else {
         db = new SQL.Database();
       }
 
       initSchema(db);
       seedStartupsIfEmpty(db);
+      globalForDb.__fcDb = db;
       return db;
     })();
   }
-  return dbPromise;
+  return globalForDb.__fcDbInit;
 }
 
 export async function queryAll<T = Record<string, unknown>>(
