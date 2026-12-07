@@ -1,141 +1,67 @@
-# FounderConnect AI — Methodology Document
+# FounderConnect AI — Methodology
 
-**Live Application:** https://cold-emailing-tool-nine.vercel.app  
-**GitHub Repository:** https://github.com/fardeen-codes/cold-emailing-tool  
-
----
+Live app: https://cold-emailing-tool-nine.vercel.app
+GitHub: https://github.com/fardeen-codes/cold-emailing-tool
 
 ## 1. Approach
 
-### The Problem
-Cold outreach to startup founders fails for two reasons: candidates either send generic mass-emails that get ignored, or they spend hours manually researching startups, identifying founders, and drafting bespoke messages. Studying the landing page and product video of Mapped (`mpped.com`) alongside tools like Backdoor AI highlighted a focused workflow: turn a candidate's background into ranked targets, explain why each person is relevant, and draft a personalized cold email.
+Job portals bury good candidates under hundreds of generic applications, while cold-emailing founders takes hours of manual research. Looking at Mapped's landing page and product video alongside tools like Backdoor AI, the core loop is straightforward: take a candidate's background, rank the right people to contact, explain why they match, and draft a short personal email.
 
-### From Minimal Brief to Product
-**FounderConnect AI** adapts this workflow for **software engineers, fresh graduates, and builders targeting Indian startups**. From the minimal brief, I prioritized shipping a complete, end-to-end functional product:
-
-1. **Candidate Onboarding & CV Parsing**: Upload a PDF or text resume (or enter background manually), inspect extracted skills, education, projects, and experience in an editable preview, and save without ever fabricating qualifications.
-2. **Curated Indian Startup Directory**: A normalized database of 36 real Indian startups and 38 founders across AI, Developer Tools, SaaS, Fintech, and B2B Tech.
-3. **Transparent Weighted Matching**: An explainable scoring engine (0–100) with 3 specific, truthful reasons per founder.
-4. **Grounded AI Email Generation**: Short (90–135 word) personalized cold emails generated via free open-source LLMs (Groq `openai/gpt-oss-20b` or local Ollama `llama3.2`) with a zero-key deterministic fallback, plus explicit supporting evidence.
-5. **Safe Test Sending & Outreach Tracking**: Nodemailer test sends locked strictly to the user's own email address, paired with a full outreach status tracker (`Draft`, `Ready to Send`, `Test Sent`, `Sent (manually confirmed)`, `Replied`, `Follow-up Due`, `Archived`).
-
----
+I built FounderConnect AI around that exact loop for engineers and grads targeting startups in India. Instead of adding bloated features, I focused on getting the full flow working end to end: CV upload and editable profile extraction, a curated Indian startup pool, transparent weighted ranking, fact-grounded email generation, safe test sending (restricted to the user's own inbox), and a simple outreach tracker.
 
 ## 2. Data sourcing
 
-### How the Indian Startup Database Was Sourced
-I curated an initial dataset of **36 real Indian startups and 38 founders** (`src/data/seed-startups.ts`) using publicly available first-party sources: company websites, official `/careers` pages, GitHub repositories, and public announcements—respecting every site's terms of service without automated scraping.
+I put together 36 Indian startups and 38 founders in `src/data/seed-startups.ts`. Every entry was collected manually from public company websites, `/careers` pages, GitHub repos, and public announcements—no automated scraping against site rules.
 
-### Selection Criteria
-I chose engineering-led, product-first Indian startups where I would genuinely want to work as a founding or full-stack engineer:
-- **AI & Applied ML**: Sarvam AI, Krutrim, Neysa, Soket AI Labs, Smallest.ai, Portkey, TrueFoundry, Uniphore, Mad Street Den, SquadStack, DevRev.
-- **Developer Tools & Open-Source**: Composio, Appsmith, ToolJet, Hasura, Postman, BrowserStack, SigNoz, Requestly, TestSigma.
-- **B2B SaaS & Fintech Infrastructure**: Razorpay, Setu, Juspay, Finbox, Cashfree Payments, Sprinto, Rocketlane, Chatwoot, Toplyne, Plum, Keka HR, Darwinbox, Wingify, Chargebee, Kissflow, HyperVerge.
-
-### Data Integrity Rules
-- Every startup and founder record stores `data_source` and `last_verified_date`.
-- Funding stages are marked `stage_verified: true` only when publicly confirmed; otherwise they are labeled unverified.
-- No founder names, funding rounds, or email addresses were invented.
-- An admin interface and CSV bulk importer (`/settings`) allow adding and verifying new startups without code changes.
-
----
+I picked startups I would genuinely want to work at as a founding or full-stack engineer: applied AI teams (Sarvam AI, Krutrim, Portkey, TrueFoundry, Soket AI, Smallest.ai), open-source dev tools (Composio, Appsmith, ToolJet, Hasura, Postman, SigNoz, Requestly), and B2B SaaS or fintech infrastructure (Razorpay, Setu, Juspay, Sprinto, Rocketlane, Chatwoot). Each record tracks its `data_source`, `last_verified_date`, and whether the funding stage is publicly verified. I did not invent any founder names, rounds, or email addresses. There is also a CSV importer and manual form under `/settings` to add more startups.
 
 ## 3. Email-finding method
 
-### Current Implementation vs. Production Pipeline
-In the current assignment build, founder emails are **not** scraped or guessed—`founder_emails.verification_status` is set to `not_listed` unless a public email is explicitly listed on the company's website. This avoids fabricating contact details or violating site terms.
+In this assignment build, founder emails are left as `not_listed` unless publicly published, so nothing is guessed or fabricated.
 
-### How Founder Email Discovery & Verification Would Work in Production
-1. **Public First-Party Sources (Free)**: Check company `/about`, `/team`, `/contact` pages, press releases, and public GitHub commit author emails (especially effective for open-source developer-tool founders).
-2. **Domain Pattern Generation**: Combine the founder's verified name and company domain to generate standard candidate patterns (`first@domain`, `first.last@domain`, `f@domain`).
-3. **DNS & SMTP Verification Pipeline**:
-   - **MX Record Lookup (Free via DNS)**: Confirm the domain accepts mail and identify the provider (Google Workspace, Zoho, Microsoft 365).
-   - **SMTP Handshake (`RCPT TO`)**: Connect on port 25 without sending an email to verify mailbox existence, while probing a random non-existent address on the same domain to detect **catch-all domains** (which accept all addresses and cannot be verified via `RCPT TO` alone).
-   - **API Fallback for Catch-Alls**: Route only catch-all or inconclusive domains to a verification API (e.g., MillionVerifier or ZeroBounce).
+In production, I would find and verify 1,000 founder emails in three steps:
+1. Check public first-party sources first (`/about`, `/team`, `/contact` pages, press releases, and GitHub commit author emails for open-source founders).
+2. Generate common domain patterns (`first@domain`, `first.last@domain`, `f@domain`) using the founder's name and company domain.
+3. Verify via DNS MX lookup (free) followed by an SMTP `RCPT TO` check on port 25, while testing a random fake address on the same domain to catch catch-all servers. Any catch-all or inconclusive domains would go to a verification API like MillionVerifier or ZeroBounce.
 
-### Estimated Cost per 1,000 Founders
-- **DIY Open-Source Pipeline (DNS MX + SMTP `RCPT TO` + GitHub/Website lookup)**: **\$0 – \$5 per 1,000 founders** (requires only a \$5/month VPS with clean port-25 egress; resolves ~55–65% of non-catch-all domains).
-- **Hybrid Pipeline (DIY SMTP + Paid Verification API for Catch-Alls)**: **\$4 – \$10 per 1,000 founders** for verification, or **\$35 – \$50 per 1,000 founders** if using paid enrichment APIs (e.g., Apollo or Hunter) for missing contacts.
-
----
+Cost per 1,000 founders: roughly **$0–$5** using a DIY MX + SMTP pipeline on a $5/month VPS (resolves ~55–65% of non-catch-all domains), or **$4–$10** when routing catch-alls through a paid verification API ($35–$50 if buying missing contacts from enrichment APIs).
 
 ## 4. Matching and personalisation
 
-### Transparent Weighted Matching Algorithm
-Each founder is scored against the candidate's saved profile (`src/lib/matching.ts`) using six normalized sub-scores (0–100):
-- **Skill Relevance (30%)**: Token overlap between candidate skills and the startup's tech stack + founder focus areas.
-- **Industry Alignment (20%)**: Alignment with the startup's industry and founder focus areas.
-- **Role Alignment (20%)**: Overlap between candidate's preferred roles and the startup's target roles.
-- **Experience Relevance (15%)**: Alignment between candidate's years of experience/projects and startup stage.
-- **Location / Remote Preference (10%)**: Match against startup headquarters or remote openness.
-- **Startup Stage Preference (5%)**: Alignment with verified funding stage.
+Founders are ranked 0–100 (`src/lib/matching.ts`) using six weighted signals: skills (30%), industry (20%), target role (20%), experience vs. stage (15%), city/remote fit (10%), and verified stage (5%). Every result shows the exact breakdown and three plain-English reasons based on overlapping fields. The UI makes clear this measures profile alignment, not odds of getting hired.
 
-Every result displays the exact sub-scores and **3 specific, truthful reasons** generated from the overlapping fields. The UI explicitly notes that the score reflects profile alignment, not hiring probability.
-
-### Grounded Email Personalization (Anti-Hallucination Design)
-`src/lib/email-generator.ts` enforces strict factual grounding across all inference modes:
-- **Strict Fact Injection**: Only verified database fields (candidate's saved skills, projects, education, past companies; founder's bio, focus areas, startup description, tech stack) are passed to the model.
-- **Negative Constraints**: Prompts forbid generic openers, fabricated mutual connections, and false claims about using the startup's product.
-- **Evidence Audit Trail**: Every generated draft outputs a `personalization_explanation` and an `evidence[]` array citing the exact matching facts used, so the candidate can verify every claim before sending.
-
----
+To stop the LLM from hallucinating mutual connections or fake product usage (`src/lib/email-generator.ts`), the prompt only receives verified fields from the user's saved profile and the startup record. Every draft also returns an `evidence` list showing the exact facts used, and users edit and approve every email before sending a test to themselves.
 
 ## 5. Tools and AI used
 
-- **Agentic AI Coding Assistant (Antigravity / Gemini)**: Used to architect the Next.js App Router codebase, design the normalized PostgreSQL/SQLite schemas, build API routes, refine the UI/UX with Framer Motion, and debug serverless deployment issues.
-- **Free Open-Source LLM Inference**:
-  - **Groq Free Tier** (`openai/gpt-oss-20b` with `openai/gpt-oss-120b` fallback) when `GROQ_API_KEY` is configured.
-  - **Local Ollama** (`llama3.2`) when running locally.
-  - **Deterministic Grounded Fallback**: Built-in TypeScript skill-matching and structured template engine so the application runs end-to-end with **zero API keys**.
-- **PDF Resume Parsing**: Python `scripts/parse_resume.py` using **PyMuPDF (`fitz`)** / **`pdftotext`**, with a Node `pdf-parse` fallback.
-- **Email Testing**: **Nodemailer** configured for SMTP, **Ethereal Email** free test accounts, or local RFC-2822 MIME preview.
+I used Antigravity (Gemini) as my coding assistant to scaffold the Next.js routes, write the PostgreSQL/SQLite schemas, build the UI, and debug Vercel deployment issues.
 
----
+For runtime AI, the app uses Groq's free tier (`openai/gpt-oss-20b` with `openai/gpt-oss-120b` fallback) when a `GROQ_API_KEY` is provided, local Ollama (`llama3.2`) when running locally, and a built-in deterministic template engine when no LLM key is configured. For CV parsing, it runs a Python script (`scripts/parse_resume.py` using PyMuPDF / `pdftotext`) with a Node `pdf-parse` fallback. Test emails run through Nodemailer (SMTP, Ethereal test accounts, or local MIME preview).
 
 ## 6. Tech stack and architecture
 
-- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide React, Framer Motion, and custom shadcn/ui-style primitives.
-- **Backend**: Next.js API Route Handlers & Server Components with `zod` input validation and `scrypt` + HMAC-SHA256 HTTP-only session cookies (0ms in-memory cookie verification for authenticated requests).
-- **Database (Dual-Mode Architecture)**:
-  - **Production / Cloud**: **Supabase PostgreSQL** (`@supabase/supabase-js`) with 11 normalized tables, foreign keys, indexes, and Row Level Security (`supabase/migrations/001_initial_schema.sql`).
-  - **Zero-Config Local Fallback**: `sql.js` (WASM SQLite persisted to `data/founderconnect.sqlite`) mirroring the exact schema so anyone can clone and run the app immediately with zero external setup.
-- **Hosting**: Deployed live on **Vercel** (`https://cold-emailing-tool-nine.vercel.app`).
+The app is built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide icons, and Framer Motion, deployed on Vercel. Auth uses `scrypt` password hashing and HMAC-SHA256 HTTP-only session cookies verified in memory (`0ms` per request).
 
----
+For storage, it supports a dual setup: Supabase PostgreSQL (`@supabase/supabase-js`) with 11 normalized tables and RLS policies in production, and an automatic `sql.js` (WASM SQLite) fallback locally so anyone can clone and run the repo with zero setup.
 
 ## 7. Costs
 
-### Current Assignment Cost: **\$0 / month**
-- **Hosting**: Vercel Hobby (free tier).
-- **Database**: Supabase Free Tier (500 MB PostgreSQL) or local SQLite (`sql.js`).
-- **AI Inference**: Groq free tier / local Ollama / deterministic fallback (\$0).
-- **Resume Parsing**: Local PyMuPDF / `pdftotext` / `pdf-parse` (\$0).
-- **Test Email**: Ethereal test accounts / local MIME preview (\$0).
+Right now the entire stack runs for **$0/month** on Vercel Hobby, Supabase Free Tier, Groq free tier / deterministic fallback, local CV parsing, and Ethereal test emails.
 
-### Estimated Cost at Scale (10,000 Monthly Active Candidates)
-- **Hosting (Vercel Pro / Fly.io)**: ~\$20–\$50/month.
-- **Database (Supabase Pro)**: \$25/month.
-- **AI Inference (Self-hosted vLLM or Groq/Together for ~200k short emails)**: ~\$15–\$40/month.
-- **Email Verification & Enrichment**: ~\$4–\$10 per 1,000 new founders added.
-- **Total at 10k MAU**: ~**\$75–\$130/month** (<\$0.015 per active user).
-
----
+At 10,000 monthly active candidates, estimated running cost would be **$75–$130/month** (~$20–$50 for hosting, $25 for Supabase Pro, $15–$40 for LLM inference across ~200k short drafts, plus ~$4–$10 per 1,000 newly verified founders).
 
 ## 8. Limitations and trade-offs
 
-1. **No Automated Live Email Delivery to Founders**: By design (and per assignment safety rules), test sends only go to the signed-in user's own email address. Real outreach requires copying the draft or connecting a user's own Gmail/Outlook OAuth integration.
-2. **Static Seed Dataset (36 Startups)**: While an admin form and CSV importer are included in `/settings`, there is no automated background crawler yet to keep funding stages or hiring status continuously updated.
-3. **Rule-Based CV Section Extraction**: Resume parsing uses deterministic regex and keyword dictionaries rather than an LLM extractor, which works reliably on standard tech resumes but can miss non-standard layouts.
-4. **Resilient Fallback Trade-off**: If Groq returns a transient error or rate limit, the generator silently falls back to Ollama or the deterministic engine so the user always gets a working draft, clearly labeled via the `Engine` badge.
-
----
+- **No real outbound sending**: By design, test sends only go to the logged-in user's own email. Live outreach would need Gmail/Outlook OAuth.
+- **Static seed pool**: The 36 startups don't auto-refresh yet; adding more requires the CSV importer or admin form in `/settings`.
+- **Rule-based CV parsing**: The parser uses keyword matching and section headers rather than an LLM, so unusual resume layouts can miss fields (which is why everything is editable before saving).
+- **Silent LLM fallback**: If Groq errors or hits a rate limit, it falls back to Ollama or the deterministic engine so the flow never breaks, flagged by the `Engine` badge.
 
 ## 9. Beyond the product (brownie points)
 
-If I were the founder or product owner taking FounderConnect AI beyond the reference workflow (Mapped / Backdoor AI):
+If I were building this into a real product beyond the reference workflow:
 
-1. **Hiring Intent & Signal Engine**: Monitor startup `/careers` pages, YC "Work at a Startup", LinkedIn job posts, and GitHub commit velocity to surface founders who raised or opened a role in the last 14 days—turning cold outreach into warm, timely outreach.
-2. **GitHub & Portfolio Proof Matching**: Instead of matching only on resume keywords, ingest a candidate's public GitHub repos and PRs and match them against a startup's open-source repos or tech stack (e.g., *"You contributed to an OpenTelemetry exporter in Go → SigNoz"*).
-3. **Outreach Quality & Spam-Risk Scoring**: Score drafts before sending for word count, specificity, and generic-phrase density, and suggest concrete edits.
-4. **Candidate Relationship Management (CRM) & Follow-Up Copilot**: Automated 4-day and 10-day follow-up reminders with context-aware bump drafts, plus Gmail/Outlook OAuth thread tracking so replies automatically update outreach status.
-5. **Defensibility**: Anyone can wrap an LLM to write cold emails. Long-term defensibility comes from **(a) verified, continuously refreshed founder and hiring-signal data** and **(b) outcome feedback loops** that learn which candidate-founder angles actually earn replies.
+1. **Hiring intent signals**: Watch `/careers` pages, YC job boards, and GitHub commit activity to highlight founders who just raised or opened a role in the last two weeks—turning cold emails into timely ones.
+2. **GitHub proof matching**: Match candidates using their actual public repos and PRs against a startup's stack (for example, pointing out a candidate's Go OpenTelemetry work when reaching out to SigNoz).
+3. **Follow-up copilot & Gmail sync**: Score drafts for specificity before sending, schedule 4-day follow-up nudges, and auto-update outreach status when a founder replies.
+4. **Where the moat is**: Anyone can wrap an LLM around a prompt. The real defensibility is fresh, verified startup/hiring data combined with reply-rate feedback loops showing which angles actually get responses.
