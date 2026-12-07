@@ -104,9 +104,11 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
                 onMouseEnter={() => setHoveredHref(link.href)}
                 className={cn(
                   'relative px-3.5 py-1 text-[13px] font-medium transition-colors',
-                  scrolled
-                    ? 'text-zinc-600 hover:text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-50'
+                  isHovered
+                    ? 'text-white'
+                    : scrolled
+                      ? 'text-zinc-600'
+                      : 'text-zinc-400'
                 )}
               >
                 {isHovered && (
@@ -115,7 +117,7 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     className={cn(
                       'absolute inset-0 rounded-full -z-10',
-                      scrolled ? 'bg-white shadow-sm' : 'bg-zinc-800/90'
+                      scrolled ? 'bg-zinc-900 shadow-sm' : 'bg-zinc-800/90'
                     )}
                   />
                 )}
