@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryAll, queryOne } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { getRankedFoundersForUser } from '@/lib/founder-service';
-import { ensureSupabaseSeeded, getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -12,38 +12,14 @@ export async function GET() {
   const matchedFounders = ranked.filter((f) => !f.is_dismissed && f.match.total_score >= 60).length;
 
   if (isSupabaseEnabled()) {
-    await ensureSupabaseSeeded();
     const sb = getSupabaseAdmin();
 
     const [
-      { count: totalStartups },
-      { count: totalFounders },
-      { count: savedLeads },
-      { count: draftEmails },
-      { count: testSent },
-      { count: manualSent },
+      { data: draftsRows },
       { data: profileRow },
       { data: recentActivities },
-      { data: recentStartups },
     ] = await Promise.all([
-      sb.from('startups').select('*', { count: 'exact', head: true }),
-      sb.from('founders').select('*', { count: 'exact', head: true }),
-      sb.from('saved_leads').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-      sb
-        .from('email_drafts')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .in('status', ['Draft', 'Ready to Send']),
-      sb
-        .from('email_drafts')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .eq('status', 'Test Sent'),
-      sb
-        .from('email_drafts')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .in('status', ['Sent (manually confirmed)', 'Replied']),
+      sb.from('email_drafts').select('status').eq('user_id', user.id),
       sb.from('user_profiles').select('onboarding_completed').eq('user_id', user.id).maybeSingle(),
       sb
         .from('outreach_activities')
@@ -51,26 +27,53 @@ export async function GET() {
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(8),
-      sb
-        .from('startups')
-        .select('id, name, industry, headquarters, stage, stage_verified, last_verified_date')
-        .order('created_at', { ascending: false })
-        .limit(5),
     ]);
+
+    const uniqueStartups = new Map<string, {
+      id: string;
+      name: string;
+      industry: string;
+      headquarters: string;
+      stage: string;
+      stage_verified: boolean;
+      last_verified_date: string;
+    }>();
+    let savedLeads = 0;
+    for (const f of ranked) {
+      if (f.is_saved) savedLeads++;
+      if (!uniqueStartups.has(f.startup.id)) {
+        uniqueStartups.set(f.startup.id, {
+          id: f.startup.id,
+          name: f.startup.name,
+          industry: f.startup.industry,
+          headquarters: f.startup.headquarters,
+          stage: f.startup.stage,
+          stage_verified: f.startup.stage_verified,
+          last_verified_date: f.startup.last_verified_date,
+        });
+      }
+    }
+
+    const draftStatuses = (draftsRows || []).map((d) => String(d.status));
+    const draftEmails = draftStatuses.filter((s) => s === 'Draft' || s === 'Ready to Send').length;
+    const testSent = draftStatuses.filter((s) => s === 'Test Sent').length;
+    const manualSent = draftStatuses.filter(
+      (s) => s === 'Sent (manually confirmed)' || s === 'Replied'
+    ).length;
 
     return NextResponse.json({
       metrics: {
-        total_startups: totalStartups || 0,
-        total_founders: totalFounders || 0,
+        total_startups: uniqueStartups.size,
+        total_founders: ranked.length,
         matched_founders: matchedFounders,
-        saved_leads: savedLeads || 0,
-        draft_emails: draftEmails || 0,
-        test_emails_sent: testSent || 0,
-        manual_outreach: manualSent || 0,
+        saved_leads: savedLeads,
+        draft_emails: draftEmails,
+        test_emails_sent: testSent,
+        manual_outreach: manualSent,
       },
       onboarding_completed: Boolean(profileRow?.onboarding_completed),
       top_founders: ranked.filter((f) => !f.is_dismissed).slice(0, 4),
-      recent_startups: recentStartups || [],
+      recent_startups: Array.from(uniqueStartups.values()).slice(0, 5),
       recent_activities: recentActivities || [],
     });
   }

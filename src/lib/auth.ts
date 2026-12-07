@@ -90,6 +90,15 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!parsed) return null;
 
   if (isSupabaseEnabled()) {
+    // Fast-path: trust cryptographically verified HMAC session cookie (0ms, avoids extra DB round-trip per request)
+    if (parsed.email) {
+      return {
+        id: parsed.uid,
+        email: parsed.email,
+        full_name: parsed.full_name || 'Candidate',
+        role: parsed.role || 'candidate',
+      };
+    }
     const sb = getSupabaseAdmin();
     const { data } = await sb
       .from('users')

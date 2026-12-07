@@ -93,20 +93,56 @@ export async function getUserMatchInput(userId: string): Promise<UserMatchInput>
 }
 
 export async function getRankedFoundersForUser(userId: string): Promise<EnrichedFounder[]> {
-  const userInput = await getUserMatchInput(userId);
-
   if (isSupabaseEnabled()) {
-    await ensureSupabaseSeeded();
     const sb = getSupabaseAdmin();
 
-    const [{ data: foundersRows }, { data: startupsRows }, { data: emailRows }, { data: savedRows }, { data: matchRows }] =
-      await Promise.all([
+    // Execute all reads in a single parallel round-trip
+    const [
+      { data: profile },
+      { data: skills },
+      initialFounders,
+      initialStartups,
+      initialEmails,
+      { data: savedRows },
+      { data: matchRows },
+    ] = await Promise.all([
+      sb.from('user_profiles').select('*').eq('user_id', userId).maybeSingle(),
+      sb.from('user_skills').select('skill_name').eq('user_id', userId),
+      sb.from('founders').select('*'),
+      sb.from('startups').select('*'),
+      sb.from('founder_emails').select('*'),
+      sb.from('saved_leads').select('founder_id, notes').eq('user_id', userId),
+      sb.from('match_results').select('founder_id, dismissed').eq('user_id', userId),
+    ]);
+
+    let foundersRows = initialFounders.data;
+    let startupsRows = initialStartups.data;
+    let emailRows = initialEmails.data;
+
+    if (!startupsRows || startupsRows.length === 0) {
+      await ensureSupabaseSeeded();
+      const seeded = await Promise.all([
         sb.from('founders').select('*'),
         sb.from('startups').select('*'),
         sb.from('founder_emails').select('*'),
-        sb.from('saved_leads').select('founder_id, notes').eq('user_id', userId),
-        sb.from('match_results').select('founder_id, dismissed').eq('user_id', userId),
       ]);
+      foundersRows = seeded[0].data;
+      startupsRows = seeded[1].data;
+      emailRows = seeded[2].data;
+    }
+
+    const userInput: UserMatchInput = {
+      skills: (skills || []).map((s) => s.skill_name as string),
+      years_experience: Number(profile?.years_experience || 0),
+      previous_companies: (profile?.previous_companies as string[]) || [],
+      projects: (profile?.projects as string[]) || [],
+      interests: (profile?.interests as string[]) || [],
+      preferred_roles: (profile?.preferred_roles as string[]) || [],
+      preferred_industries: (profile?.preferred_industries as string[]) || [],
+      preferred_stages: (profile?.preferred_stages as string[]) || [],
+      preferred_locations: (profile?.preferred_locations as string[]) || [],
+      open_to_remote: profile ? Boolean(profile.open_to_remote) : true,
+    };
 
     const startupMap = new Map((startupsRows || []).map((s) => [s.id, s]));
     const emailMap = new Map((emailRows || []).map((e) => [e.founder_id, e]));
@@ -188,6 +224,7 @@ export async function getRankedFoundersForUser(userId: string): Promise<Enriched
     return enriched;
   }
 
+  const userInput = await getUserMatchInput(userId);
   const rows = await queryAll<Record<string, unknown>>(`
     SELECT
       f.id as f_id, f.startup_id, f.name as f_name, f.designation, f.linkedin_url,
