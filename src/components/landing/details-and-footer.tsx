@@ -99,7 +99,7 @@ export function DetailsAndFooter() {
       <section id="how-it-works" className="py-20 sm:py-28 border-t border-slate-200/70 bg-white">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-14">
           <MotionReveal className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
               How It Works
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950">
@@ -114,7 +114,7 @@ export function DetailsAndFooter() {
             />
             {STEPS.map((step, idx) => (
               <MotionReveal key={step.num} delay={idx * 0.08} className="relative space-y-3">
-                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-white font-mono text-xs font-semibold text-emerald-700">
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 bg-white font-mono text-xs font-semibold text-zinc-900">
                   {step.num}
                 </div>
                 <h3 className="text-lg font-semibold text-slate-950 pt-1">{step.title}</h3>
@@ -130,7 +130,7 @@ export function DetailsAndFooter() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <MotionReveal className="lg:col-span-4 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
                 For Candidates
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950 leading-tight">
@@ -144,7 +144,7 @@ export function DetailsAndFooter() {
                 return (
                   <MotionReveal key={item.title} delay={idx * 0.05} className="space-y-2.5">
                     <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-emerald-600 shrink-0" />
+                      <Icon className="h-4 w-4 text-blue-600 shrink-0" />
                       <h3 className="text-base font-semibold text-slate-950">{item.title}</h3>
                     </div>
                     <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
@@ -160,7 +160,7 @@ export function DetailsAndFooter() {
       <section className="py-20 sm:py-28 border-t border-slate-200/70 bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 space-y-12">
           <MotionReveal className="text-center space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
               Why FounderConnect AI
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-slate-950">
@@ -171,7 +171,7 @@ export function DetailsAndFooter() {
           <MotionReveal className="rounded-2xl border border-slate-200/90 overflow-hidden bg-white">
             <div className="grid grid-cols-2 border-b border-slate-200/80 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider">
               <div className="px-6 py-4 text-slate-500">Traditional job portals</div>
-              <div className="px-6 py-4 text-emerald-700 border-l border-slate-200/80">
+              <div className="px-6 py-4 text-blue-600 border-l border-slate-200/80">
                 FounderConnect AI
               </div>
             </div>
@@ -182,8 +182,8 @@ export function DetailsAndFooter() {
                     <Minus className="h-4 w-4 text-slate-300 shrink-0" />
                     <span>{row.portal}</span>
                   </div>
-                  <div className="px-6 py-4 flex items-center gap-2.5 text-slate-900 font-medium sm:border-l border-t sm:border-t-0 border-slate-100 bg-emerald-50/30">
-                    <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <div className="px-6 py-4 flex items-center gap-2.5 text-slate-900 font-medium sm:border-l border-t sm:border-t-0 border-slate-100 bg-blue-50/25">
+                    <Check className="h-4 w-4 text-blue-600 shrink-0" />
                     <span>{row.fc}</span>
                   </div>
                 </div>
@@ -198,7 +198,7 @@ export function DetailsAndFooter() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <MotionReveal className="lg:col-span-5 space-y-3">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-600">
                 <ShieldCheck className="h-4 w-4" />
                 Privacy & Trust
               </p>
@@ -235,7 +235,7 @@ export function DetailsAndFooter() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
               href="/login?mode=signup"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-emerald-600 px-6 text-sm font-medium text-white hover:bg-emerald-500 active:scale-[0.985] transition-all"
+              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-zinc-950 hover:bg-zinc-100 active:scale-[0.985] transition-all"
             >
               Get Started — It’s Free
               <ArrowRight className="h-4 w-4" />
@@ -256,7 +256,7 @@ export function DetailsAndFooter() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-950 text-white">
                   <Sparkles className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-sm font-semibold tracking-tight text-slate-950">
