@@ -36,13 +36,20 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
         className={cn(
           'mx-auto flex h-14 items-center justify-between transition-all duration-300',
           scrolled
-            ? 'max-w-5xl rounded-2xl border border-white/[0.08] bg-[#141418]/80 px-4 sm:px-5 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl'
+            ? 'max-w-5xl rounded-2xl border border-zinc-200/90 bg-white/95 px-4 sm:px-5 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.45)] backdrop-blur-xl'
             : 'max-w-6xl border-b border-transparent bg-transparent px-4 sm:px-6'
         )}
       >
         {/* Left: Bespoke Brand Mark + Wordmark */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-700/80 bg-zinc-900 text-amber-400 shadow-sm transition-transform duration-200 group-hover:scale-[1.04]">
+          <div
+            className={cn(
+              'relative flex h-7 w-7 items-center justify-center rounded-lg shadow-sm transition-all duration-200 group-hover:scale-[1.04]',
+              scrolled
+                ? 'bg-zinc-950 text-amber-400'
+                : 'border border-zinc-700/80 bg-zinc-900 text-amber-400'
+            )}
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -57,10 +64,22 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             </svg>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[14.5px] font-semibold tracking-[-0.02em] text-zinc-50">
+            <span
+              className={cn(
+                'text-[14.5px] font-semibold tracking-[-0.02em] transition-colors',
+                scrolled ? 'text-zinc-950' : 'text-zinc-50'
+              )}
+            >
               FounderConnect
             </span>
-            <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-1.5 py-[1px] text-[10px] font-semibold tracking-wide text-amber-300">
+            <span
+              className={cn(
+                'rounded-md border px-1.5 py-[1px] text-[10px] font-semibold tracking-wide transition-colors',
+                scrolled
+                  ? 'border-amber-300 bg-amber-50 text-amber-700'
+                  : 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+              )}
+            >
               AI
             </span>
           </div>
@@ -69,7 +88,12 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
         {/* Center: Pill Navigation with Sliding Hover Highlight */}
         <nav
           onMouseLeave={() => setHoveredHref(null)}
-          className="hidden md:flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-900/70 p-1"
+          className={cn(
+            'hidden md:flex items-center gap-1 rounded-full border p-1 transition-colors',
+            scrolled
+              ? 'border-zinc-200/80 bg-zinc-100/80'
+              : 'border-zinc-800 bg-zinc-900/70'
+          )}
         >
           {NAV_LINKS.map((link) => {
             const isHovered = hoveredHref === link.href;
@@ -78,13 +102,21 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
                 key={link.href}
                 href={link.href}
                 onMouseEnter={() => setHoveredHref(link.href)}
-                className="relative px-3.5 py-1 text-[13px] font-medium text-zinc-400 hover:text-zinc-50 transition-colors"
+                className={cn(
+                  'relative px-3.5 py-1 text-[13px] font-medium transition-colors',
+                  scrolled
+                    ? 'text-zinc-600 hover:text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-50'
+                )}
               >
                 {isHovered && (
                   <motion.span
                     layoutId="landing-nav-hover"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-zinc-800/90 -z-10"
+                    className={cn(
+                      'absolute inset-0 rounded-full -z-10',
+                      scrolled ? 'bg-white shadow-sm' : 'bg-zinc-800/90'
+                    )}
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
@@ -98,7 +130,12 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="group inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-100 px-3.5 text-[13px] font-medium text-zinc-950 hover:bg-white active:scale-[0.98] transition-all"
+              className={cn(
+                'group inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-medium active:scale-[0.98] transition-all',
+                scrolled
+                  ? 'bg-zinc-950 text-white hover:bg-zinc-800'
+                  : 'bg-zinc-100 text-zinc-950 hover:bg-white'
+              )}
             >
               Dashboard
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -107,13 +144,23 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             <>
               <Link
                 href="/login?mode=login"
-                className="inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium text-zinc-400 hover:text-zinc-50 hover:bg-zinc-900 transition-colors"
+                className={cn(
+                  'inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium transition-colors',
+                  scrolled
+                    ? 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-50 hover:bg-zinc-900'
+                )}
               >
                 Log in
               </Link>
               <Link
                 href="/login?mode=signup"
-                className="group inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-100 px-3.5 text-[13px] font-medium text-zinc-950 hover:bg-white active:scale-[0.98] transition-all"
+                className={cn(
+                  'group inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-[13px] font-medium active:scale-[0.98] transition-all',
+                  scrolled
+                    ? 'bg-zinc-950 text-white hover:bg-zinc-800'
+                    : 'bg-zinc-100 text-zinc-950 hover:bg-white'
+                )}
               >
                 Get started
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -126,7 +173,12 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
-          className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-colors"
+          className={cn(
+            'md:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors',
+            scrolled
+              ? 'border-zinc-200 bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+              : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800'
+          )}
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -141,7 +193,7 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden mx-3 mt-2 rounded-2xl border border-zinc-800 bg-zinc-900/95 p-4 shadow-2xl backdrop-blur-xl space-y-3"
+            className="md:hidden mx-3 mt-2 rounded-2xl border border-zinc-200 bg-white/95 p-4 shadow-2xl backdrop-blur-xl space-y-3"
           >
             <nav className="flex flex-col space-y-1">
               {NAV_LINKS.map((link) => (
@@ -149,18 +201,18 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
-            <div className="pt-2.5 border-t border-zinc-800 flex flex-col gap-2">
+            <div className="pt-2.5 border-t border-zinc-100 flex flex-col gap-2">
               {isAuthenticated ? (
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 text-sm font-medium text-zinc-950"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white"
                 >
                   Dashboard
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -170,14 +222,14 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
                   <Link
                     href="/login?mode=login"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 px-4 text-sm font-medium text-zinc-300"
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-700"
                   >
                     Log in
                   </Link>
                   <Link
                     href="/login?mode=signup"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-100 px-4 text-sm font-medium text-zinc-950"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white"
                   >
                     Get started
                     <ArrowRight className="h-3.5 w-3.5" />
