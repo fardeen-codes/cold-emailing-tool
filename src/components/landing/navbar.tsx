@@ -60,7 +60,7 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
             <span className="text-[14.5px] font-semibold tracking-[-0.02em] text-slate-950">
               FounderConnect
             </span>
-            <span className="rounded-md border border-indigo-200/80 bg-indigo-50/90 px-1.5 py-[1px] text-[10px] font-semibold tracking-wide text-indigo-600">
+            <span className="rounded-md border border-emerald-200/80 bg-emerald-50/90 px-1.5 py-[1px] text-[10px] font-semibold tracking-wide text-emerald-700">
               AI
             </span>
           </div>
