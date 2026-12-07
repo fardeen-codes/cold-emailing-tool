@@ -48,11 +48,17 @@ export async function POST(req: Request) {
       [crypto.randomUUID(), userId, 'account_created', 'Signed up for FounderConnect AI']
     );
 
-    const token = createSessionToken(userId);
+    const userObj = {
+      id: userId,
+      email,
+      full_name: parsed.data.full_name.trim(),
+      role: 'candidate',
+    };
+    const token = createSessionToken(userObj);
     setSessionCookie(token);
 
     return NextResponse.json({
-      user: { id: userId, email, full_name: parsed.data.full_name.trim(), role: 'candidate' },
+      user: userObj,
     });
   } catch (err) {
     console.error('Signup error:', err);

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
-import { queryOne } from '@/lib/db';
+import { execute, queryOne } from '@/lib/db';
 
 const COOKIE_NAME = 'fc_session';
 const SECRET = process.env.AUTH_SECRET || 'dev-founderconnect-secret-change-in-production';
@@ -27,15 +27,23 @@ export function verifyPassword(password: string, stored: string): boolean {
   return crypto.timingSafeEqual(hashBuffer, keyBuffer);
 }
 
-export function createSessionToken(userId: string): string {
+export function createSessionToken(user: AuthUser): string {
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
+    JSON.stringify({
+      uid: user.id,
+      email: user.email,
+      full_name: user.full_name,
+      role: user.role,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    })
   ).toString('base64url');
   const sig = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
-export function verifySessionToken(token: string): { uid: string } | null {
+export function verifySessionToken(
+  token: string
+): { uid: string; email?: string; full_name?: string; role?: string } | null {
   try {
     const [payload, sig] = token.split('.');
     if (!payload || !sig) return null;
@@ -49,7 +57,12 @@ export function verifySessionToken(token: string): { uid: string } | null {
     if (!decoded.uid || !decoded.exp || decoded.exp < Date.now()) {
       return null;
     }
-    return { uid: decoded.uid };
+    return {
+      uid: decoded.uid,
+      email: decoded.email,
+      full_name: decoded.full_name,
+      role: decoded.role,
+    };
   } catch {
     return null;
   }
@@ -61,7 +74,7 @@ export function setSessionCookie(token: string) {
     sameSite: 'lax',
     path: '/',
     maxAge: 7 * 24 * 60 * 60,
-    secure: process.env.FORCE_HTTPS_COOKIES === 'true',
+    secure: process.env.FORCE_HTTPS_COOKIES === 'true' || Boolean(process.env.VERCEL),
   });
 }
 
@@ -74,9 +87,42 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!token) return null;
   const parsed = verifySessionToken(token);
   if (!parsed) return null;
-  const user = await queryOne<AuthUser>(
+
+  let user = await queryOne<AuthUser>(
     'SELECT id, email, full_name, role FROM users WHERE id = ?',
     [parsed.uid]
   );
+
+  // If running in ephemeral serverless container (/tmp SQLite), re-hydrate user from verified HMAC cookie
+  if (!user && parsed.email) {
+    try {
+      await execute(
+        'INSERT OR IGNORE INTO users (id, email, full_name, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+        [
+          parsed.uid,
+          parsed.email,
+          parsed.full_name || 'Candidate',
+          'hydrated_from_session',
+          parsed.role || 'candidate',
+        ]
+      );
+      await execute(
+        'INSERT OR IGNORE INTO user_profiles (id, user_id) VALUES (?, ?)',
+        [crypto.randomUUID(), parsed.uid]
+      );
+      user = await queryOne<AuthUser>(
+        'SELECT id, email, full_name, role FROM users WHERE id = ?',
+        [parsed.uid]
+      );
+    } catch {
+      return {
+        id: parsed.uid,
+        email: parsed.email,
+        full_name: parsed.full_name || 'Candidate',
+        role: parsed.role || 'candidate',
+      };
+    }
+  }
+
   return user;
 }
