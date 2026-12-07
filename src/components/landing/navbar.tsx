@@ -36,8 +36,8 @@ export function LandingNavbar({ isAuthenticated }: { isAuthenticated: boolean })
         className={cn(
           'mx-auto flex h-14 items-center justify-between transition-all duration-300',
           scrolled
-            ? 'max-w-5xl rounded-2xl border border-zinc-800/90 bg-zinc-900/85 px-4 sm:px-5 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.6)] backdrop-blur-xl'
-            : 'max-w-6xl border-b border-zinc-800/70 bg-[#09090b]/80 px-4 sm:px-6 backdrop-blur-md'
+            ? 'max-w-5xl rounded-2xl border border-white/[0.08] bg-[#141418]/80 px-4 sm:px-5 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl'
+            : 'max-w-6xl border-b border-transparent bg-transparent px-4 sm:px-6'
         )}
       >
         {/* Left: Bespoke Brand Mark + Wordmark */}
