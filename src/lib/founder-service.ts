@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { execute, queryAll, queryOne, safeJsonParse } from '@/lib/db';
 import { computeFounderMatch, MatchBreakdown, UserMatchInput } from '@/lib/matching';
+import { ensureSupabaseSeeded, getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 export interface EnrichedFounder {
   id: string;
@@ -42,6 +43,32 @@ export interface EnrichedFounder {
 }
 
 export async function getUserMatchInput(userId: string): Promise<UserMatchInput> {
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    const { data: profile } = await sb
+      .from('user_profiles')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const { data: skills } = await sb
+      .from('user_skills')
+      .select('skill_name')
+      .eq('user_id', userId);
+
+    return {
+      skills: (skills || []).map((s) => s.skill_name as string),
+      years_experience: Number(profile?.years_experience || 0),
+      previous_companies: (profile?.previous_companies as string[]) || [],
+      projects: (profile?.projects as string[]) || [],
+      interests: (profile?.interests as string[]) || [],
+      preferred_roles: (profile?.preferred_roles as string[]) || [],
+      preferred_industries: (profile?.preferred_industries as string[]) || [],
+      preferred_stages: (profile?.preferred_stages as string[]) || [],
+      preferred_locations: (profile?.preferred_locations as string[]) || [],
+      open_to_remote: profile ? Boolean(profile.open_to_remote) : true,
+    };
+  }
+
   const profile = await queryOne<Record<string, unknown>>(
     'SELECT * FROM user_profiles WHERE user_id = ?',
     [userId]
@@ -67,6 +94,99 @@ export async function getUserMatchInput(userId: string): Promise<UserMatchInput>
 
 export async function getRankedFoundersForUser(userId: string): Promise<EnrichedFounder[]> {
   const userInput = await getUserMatchInput(userId);
+
+  if (isSupabaseEnabled()) {
+    await ensureSupabaseSeeded();
+    const sb = getSupabaseAdmin();
+
+    const [{ data: foundersRows }, { data: startupsRows }, { data: emailRows }, { data: savedRows }, { data: matchRows }] =
+      await Promise.all([
+        sb.from('founders').select('*'),
+        sb.from('startups').select('*'),
+        sb.from('founder_emails').select('*'),
+        sb.from('saved_leads').select('founder_id, notes').eq('user_id', userId),
+        sb.from('match_results').select('founder_id, dismissed').eq('user_id', userId),
+      ]);
+
+    const startupMap = new Map((startupsRows || []).map((s) => [s.id, s]));
+    const emailMap = new Map((emailRows || []).map((e) => [e.founder_id, e]));
+    const savedMap = new Map((savedRows || []).map((sl) => [sl.founder_id, sl.notes || '']));
+    const dismissedMap = new Map((matchRows || []).map((mr) => [mr.founder_id, Boolean(mr.dismissed)]));
+
+    const enriched: EnrichedFounder[] = (foundersRows || [])
+      .map((f) => {
+        const s = startupMap.get(f.startup_id);
+        if (!s) return null;
+        const fe = emailMap.get(f.id);
+        const techStack = (s.tech_stack as string[]) || [];
+        const targetRoles = (s.target_roles as string[]) || [];
+        const focusAreas = (f.focus_areas as string[]) || [];
+        const pastCompanies = (f.past_companies as string[]) || [];
+
+        const match = computeFounderMatch(userInput, {
+          founder_id: String(f.id),
+          founder_name: String(f.name),
+          founder_designation: String(f.designation),
+          founder_bio: String(f.bio || ''),
+          founder_past_companies: pastCompanies,
+          founder_focus_areas: focusAreas,
+          startup_id: String(s.id),
+          startup_name: String(s.name),
+          startup_description: String(s.description),
+          startup_industry: String(s.industry),
+          startup_headquarters: String(s.headquarters),
+          startup_stage: String(s.stage || 'Unknown'),
+          startup_stage_verified: Boolean(s.stage_verified),
+          startup_tech_stack: techStack,
+          startup_target_roles: targetRoles,
+        });
+
+        return {
+          id: String(f.id),
+          startup_id: String(s.id),
+          name: String(f.name),
+          designation: String(f.designation),
+          linkedin_url: String(f.linkedin_url || ''),
+          bio: String(f.bio || ''),
+          past_companies: pastCompanies,
+          education: String(f.education || ''),
+          focus_areas: focusAreas,
+          is_verified: Boolean(f.is_verified),
+          data_source: String(f.data_source || ''),
+          last_verified_date: String(f.last_verified_date || ''),
+          startup: {
+            id: String(s.id),
+            name: String(s.name),
+            website: String(s.website),
+            description: String(s.description),
+            industry: String(s.industry),
+            headquarters: String(s.headquarters),
+            stage: String(s.stage || 'Unknown'),
+            stage_verified: Boolean(s.stage_verified),
+            careers_page: String(s.careers_page || ''),
+            tech_stack: techStack,
+            target_roles: targetRoles,
+            data_source: String(s.data_source || ''),
+            last_verified_date: String(s.last_verified_date || ''),
+          },
+          email_info: {
+            email: fe?.email ? String(fe.email) : null,
+            verification_status:
+              (fe?.verification_status as EnrichedFounder['email_info']['verification_status']) ||
+              'not_listed',
+            source_url: String(fe?.source_url || ''),
+          },
+          match,
+          is_saved: savedMap.has(f.id),
+          is_dismissed: dismissedMap.get(f.id) || false,
+          saved_notes: String(savedMap.get(f.id) || ''),
+        };
+      })
+      .filter((x): x is EnrichedFounder => x !== null);
+
+    enriched.sort((a, b) => b.match.total_score - a.match.total_score);
+    return enriched;
+  }
 
   const rows = await queryAll<Record<string, unknown>>(`
     SELECT
@@ -161,6 +281,28 @@ export async function persistMatchForFounder(
   match: MatchBreakdown,
   dismissed?: boolean
 ) {
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    await sb.from('match_results').upsert(
+      {
+        user_id: userId,
+        founder_id: founderId,
+        total_score: match.total_score,
+        skill_score: match.skill_score,
+        industry_score: match.industry_score,
+        role_score: match.role_score,
+        experience_score: match.experience_score,
+        location_score: match.location_score,
+        stage_score: match.stage_score,
+        reasons: match.reasons,
+        dismissed: dismissed ?? false,
+        computed_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,founder_id' }
+    );
+    return;
+  }
+
   const existing = await queryOne<{ id: string; dismissed: number }>(
     'SELECT id, dismissed FROM match_results WHERE user_id = ? AND founder_id = ?',
     [userId, founderId]

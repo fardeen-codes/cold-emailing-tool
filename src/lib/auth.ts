@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { execute, queryOne } from '@/lib/db';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 const COOKIE_NAME = 'fc_session';
 const SECRET = process.env.AUTH_SECRET || 'dev-founderconnect-secret-change-in-production';
@@ -87,6 +88,17 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   if (!token) return null;
   const parsed = verifySessionToken(token);
   if (!parsed) return null;
+
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    const { data } = await sb
+      .from('users')
+      .select('id, email, full_name, role')
+      .eq('id', parsed.uid)
+      .maybeSingle();
+    if (data) return data as AuthUser;
+    return null;
+  }
 
   let user = await queryOne<AuthUser>(
     'SELECT id, email, full_name, role FROM users WHERE id = ?',

@@ -3,17 +3,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { queryAll } from '@/lib/db';
 import { requireUserWithShell } from '@/lib/server-shell';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 export default async function ActivityPage() {
   const { user, notifications } = await requireUserWithShell();
-  const activities = await queryAll<{
+  let activities: Array<{
     id: string;
     action_type: string;
     description: string;
     created_at: string;
-  }>('SELECT id, action_type, description, created_at FROM outreach_activities WHERE user_id = ? ORDER BY created_at DESC LIMIT 100', [
-    user.id,
-  ]);
+  }> = [];
+
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    const { data } = await sb
+      .from('outreach_activities')
+      .select('id, action_type, description, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    activities = (data || []) as typeof activities;
+  } else {
+    activities = await queryAll<{
+      id: string;
+      action_type: string;
+      description: string;
+      created_at: string;
+    }>(
+      'SELECT id, action_type, description, created_at FROM outreach_activities WHERE user_id = ? ORDER BY created_at DESC LIMIT 100',
+      [user.id]
+    );
+  }
 
   return (
     <AppShell user={user} notifications={notifications}>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { getRankedFoundersForUser } from '@/lib/founder-service';
 import { queryAll, safeJsonParse } from '@/lib/db';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 export async function GET(
   _req: Request,
@@ -14,6 +15,21 @@ export async function GET(
   const founder = founders.find((f) => f.id === params.id);
   if (!founder) {
     return NextResponse.json({ error: 'Founder not found' }, { status: 404 });
+  }
+
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    const { data: drafts } = await sb
+      .from('email_drafts')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('founder_id', params.id)
+      .order('updated_at', { ascending: false });
+
+    return NextResponse.json({
+      founder,
+      drafts: drafts || [],
+    });
   }
 
   const drafts = await queryAll<Record<string, unknown>>(

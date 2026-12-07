@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { execute, queryOne } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { getRankedFoundersForUser } from '@/lib/founder-service';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 const leadSchema = z.object({
   founder_id: z.string().min(1),
@@ -26,6 +27,41 @@ export async function POST(req: Request) {
   const parsed = leadSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid founder_id' }, { status: 400 });
+  }
+
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    const { data: existing } = await sb
+      .from('saved_leads')
+      .select('id')
+      .eq('user_id', user.id)
+      .eq('founder_id', parsed.data.founder_id)
+      .maybeSingle();
+
+    if (!existing) {
+      await sb.from('saved_leads').insert({
+        user_id: user.id,
+        founder_id: parsed.data.founder_id,
+        notes: parsed.data.notes,
+      });
+      const { data: founder } = await sb
+        .from('founders')
+        .select('name')
+        .eq('id', parsed.data.founder_id)
+        .maybeSingle();
+      await sb.from('outreach_activities').insert({
+        user_id: user.id,
+        founder_id: parsed.data.founder_id,
+        action_type: 'lead_saved',
+        description: `Saved ${founder?.name || 'founder'} to leads`,
+      });
+    } else {
+      await sb
+        .from('saved_leads')
+        .update({ notes: parsed.data.notes })
+        .eq('id', existing.id);
+    }
+    return NextResponse.json({ ok: true });
   }
 
   const existing = await queryOne<{ id: string }>(
@@ -69,6 +105,16 @@ export async function DELETE(req: Request) {
   const founderId = searchParams.get('founder_id');
   if (!founderId) {
     return NextResponse.json({ error: 'founder_id required' }, { status: 400 });
+  }
+
+  if (isSupabaseEnabled()) {
+    const sb = getSupabaseAdmin();
+    await sb
+      .from('saved_leads')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('founder_id', founderId);
+    return NextResponse.json({ ok: true });
   }
 
   await execute('DELETE FROM saved_leads WHERE user_id = ? AND founder_id = ?', [

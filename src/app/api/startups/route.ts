@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { execute, queryAll, queryOne, safeJsonParse } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { ensureSupabaseSeeded, getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 const createStartupSchema = z.object({
   name: z.string().min(1),
@@ -30,6 +31,16 @@ const createStartupSchema = z.object({
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (isSupabaseEnabled()) {
+    await ensureSupabaseSeeded();
+    const sb = getSupabaseAdmin();
+    const { data } = await sb
+      .from('startups')
+      .select('*')
+      .order('created_at', { ascending: false });
+    return NextResponse.json({ startups: data || [] });
+  }
 
   const rows = await queryAll<Record<string, unknown>>(
     'SELECT * FROM startups ORDER BY created_at DESC, name ASC'
@@ -124,6 +135,72 @@ export async function POST(req: Request) {
     }
 
     const d = parsed.data;
+    const today = new Date().toISOString().slice(0, 10);
+
+    if (isSupabaseEnabled()) {
+      const sb = getSupabaseAdmin();
+      const { data: existing } = await sb
+        .from('startups')
+        .select('id')
+        .ilike('name', d.name)
+        .maybeSingle();
+      if (existing) {
+        return NextResponse.json({ error: 'Startup already exists' }, { status: 409 });
+      }
+
+      const { data: sRow, error: sErr } = await sb
+        .from('startups')
+        .insert({
+          name: d.name,
+          website: d.website,
+          description: d.description,
+          industry: d.industry,
+          headquarters: d.headquarters,
+          stage: d.stage,
+          stage_verified: d.stage_verified,
+          careers_page: d.careers_page,
+          tech_stack: d.tech_stack,
+          target_roles: d.target_roles,
+          data_source: d.data_source,
+          last_verified_date: today,
+          is_verified: true,
+        })
+        .select('id')
+        .single();
+
+      if (sErr || !sRow) throw sErr;
+
+      const { data: fRow, error: fErr } = await sb
+        .from('founders')
+        .insert({
+          startup_id: sRow.id,
+          name: d.founder_name,
+          designation: d.founder_designation,
+          linkedin_url: d.founder_linkedin,
+          bio: d.founder_bio,
+          past_companies: [],
+          education: '',
+          focus_areas: [],
+          is_verified: true,
+          data_source: d.data_source,
+          last_verified_date: today,
+        })
+        .select('id')
+        .single();
+
+      if (fErr || !fRow) throw fErr;
+
+      await sb.from('founder_emails').insert({
+        founder_id: fRow.id,
+        email: d.founder_email || null,
+        verification_status: d.email_status,
+        source_url: '',
+        last_checked_at: today,
+      });
+
+      return NextResponse.json({ ok: true, startup_id: sRow.id, founder_id: fRow.id });
+    }
+
     const exists = await queryOne<{ id: string }>(
       'SELECT id FROM startups WHERE LOWER(name) = LOWER(?)',
       [d.name]
@@ -133,7 +210,6 @@ export async function POST(req: Request) {
     }
 
     const sid = crypto.randomUUID();
-    const today = new Date().toISOString().slice(0, 10);
     await execute(
       `INSERT INTO startups (id, name, website, description, industry, headquarters, stage, stage_verified, careers_page, tech_stack, target_roles, data_source, last_verified_date, is_verified)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,

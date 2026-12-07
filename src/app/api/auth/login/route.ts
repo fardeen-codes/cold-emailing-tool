@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { queryOne } from '@/lib/db';
 import { createSessionToken, setSessionCookie, verifyPassword } from '@/lib/auth';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -17,13 +18,29 @@ export async function POST(req: Request) {
     }
 
     const email = parsed.data.email.toLowerCase().trim();
-    const user = await queryOne<{
+    type LoginUserRow = {
       id: string;
       email: string;
       full_name: string;
       password_hash: string;
       role: string;
-    }>('SELECT id, email, full_name, password_hash, role FROM users WHERE email = ?', [email]);
+    };
+    let user: LoginUserRow | null = null;
+
+    if (isSupabaseEnabled()) {
+      const sb = getSupabaseAdmin();
+      const { data } = await sb
+        .from('users')
+        .select('id, email, full_name, password_hash, role')
+        .eq('email', email)
+        .maybeSingle();
+      user = (data as LoginUserRow | null) ?? null;
+    } else {
+      user = await queryOne<LoginUserRow>(
+        'SELECT id, email, full_name, password_hash, role FROM users WHERE email = ?',
+        [email]
+      );
+    }
 
     if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });

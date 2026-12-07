@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { execute, queryOne } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { sendTestEmail } from '@/lib/mailer';
+import { getSupabaseAdmin, isSupabaseEnabled } from '@/lib/supabase-admin';
 
 const testSendSchema = z.object({
   draft_id: z.string().min(1),
@@ -19,6 +20,49 @@ export async function POST(req: Request) {
     const parsed = testSendSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid test send request' }, { status: 400 });
+    }
+
+    if (isSupabaseEnabled()) {
+      const sb = getSupabaseAdmin();
+      const { data: draft } = await sb
+        .from('email_drafts')
+        .select('*')
+        .eq('id', parsed.data.draft_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!draft) {
+        return NextResponse.json({ error: 'Draft not found' }, { status: 404 });
+      }
+
+      const recipient = user.email;
+      const result = await sendTestEmail({
+        to: recipient,
+        subject: String(draft.subject),
+        body: String(draft.body),
+        senderName: user.full_name || 'Candidate',
+      });
+
+      await sb
+        .from('email_drafts')
+        .update({
+          status: 'Test Sent',
+          test_sent_to: recipient,
+          test_sent_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', draft.id)
+        .eq('user_id', user.id);
+
+      await sb.from('outreach_activities').insert({
+        user_id: user.id,
+        founder_id: draft.founder_id,
+        draft_id: draft.id,
+        action_type: 'test_email_sent',
+        description: `Sent test email to ${recipient} (${result.mode})`,
+      });
+
+      return NextResponse.json({ result });
     }
 
     const draft = await queryOne<Record<string, unknown>>(
