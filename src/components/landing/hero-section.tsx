@@ -135,9 +135,9 @@ export function HeroSection() {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto max-w-3xl text-center space-y-5"
           >
-            <p className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            {/* <p className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               The Smarter Way to Reach Startup Founders
-            </p>
+            </p> */}
 
             <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.03em] text-slate-950 leading-[1.08] text-balance">
               Stop Applying Into the Void.{' '}
@@ -239,11 +239,10 @@ export function HeroSection() {
                             setUserInteracted(true);
                             setActiveIndex(idx);
                           }}
-                          className={`relative w-full text-left rounded-xl border p-3.5 transition-all duration-150 ${
-                            isActive
+                          className={`relative w-full text-left rounded-xl border p-3.5 transition-all duration-150 ${isActive
                               ? 'border-indigo-300 bg-white shadow-[0_2px_8px_rgba(79,70,229,0.08)]'
                               : 'border-slate-200/80 bg-white/75 hover:border-slate-300 hover:bg-white'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
@@ -264,9 +263,8 @@ export function HeroSection() {
                               initial={{ width: 0 }}
                               animate={{ width: `${item.score}%` }}
                               transition={{ duration: 0.6, delay: idx * 0.1, ease: 'easeOut' }}
-                              className={`h-full rounded-full ${
-                                isActive ? 'bg-indigo-600' : 'bg-slate-300'
-                              }`}
+                              className={`h-full rounded-full ${isActive ? 'bg-indigo-600' : 'bg-slate-300'
+                                }`}
                             />
                           </div>
 
