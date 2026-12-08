@@ -4,8 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Briefcase,
+  Check,
   CheckCircle2,
   FileText,
   Plus,
@@ -56,14 +59,15 @@ const QUICK_SKILLS = [
   'PyTorch',
 ];
 
-type ProfileTab = 'essentials' | 'skills' | 'preferences';
+type ProfileStep = 0 | 1 | 2;
 
 export function ProfileClient() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<ProfileTab>('essentials');
+  const [step, setStep] = useState<ProfileStep>(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [parsing, setParsing] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [parsedPreviewInfo, setParsedPreviewInfo] = useState<string | null>(null);
 
@@ -131,6 +135,7 @@ export function ProfileClient() {
     if (!file) return;
     setParsing(true);
     setMessage(null);
+    setStepError(null);
     setParsedPreviewInfo(null);
 
     try {
@@ -174,7 +179,7 @@ export function ProfileClient() {
       }
 
       setParsedPreviewInfo(
-        `Extracted ${p.skills?.length || 0} skills from "${data.filename}" (${p.parserMethod}). Review tabs below & save.`
+        `Extracted ${p.skills?.length || 0} skills from "${data.filename}" (${p.parserMethod}). Review each step below.`
       );
     } catch {
       setMessage({ type: 'error', text: 'Network error while parsing CV' });
@@ -184,6 +189,7 @@ export function ProfileClient() {
   };
 
   const toggleItem = (list: string[], setList: (v: string[]) => void, item: string) => {
+    setStepError(null);
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
   };
 
@@ -193,6 +199,7 @@ export function ProfileClient() {
     list: string[],
     setList: (v: string[]) => void
   ) => {
+    setStepError(null);
     const trimmed = value.trim();
     if (trimmed && !list.includes(trimmed)) {
       setList([...list, trimmed]);
@@ -200,10 +207,85 @@ export function ProfileClient() {
     setValue('');
   };
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateStep = (targetStep: ProfileStep): boolean => {
+    setStepError(null);
+    if (targetStep === 0) {
+      if (!fullName.trim()) {
+        setStepError('Full Name is required to continue.');
+        return false;
+      }
+      if (!headline.trim()) {
+        setStepError('Headline is required (e.g. "Full-Stack & AI Builder").');
+        return false;
+      }
+      if (!degree.trim() || !university.trim() || !graduationYear.trim()) {
+        setStepError('Please fill in Degree, University / College, and Graduation Year.');
+        return false;
+      }
+    }
+    if (targetStep === 1) {
+      if (skills.length === 0) {
+        setStepError('Please add at least 1 technical or product skill to continue.');
+        return false;
+      }
+    }
+    if (targetStep === 2) {
+      if (preferredRoles.length === 0) {
+        setStepError('Please select at least 1 preferred role.');
+        return false;
+      }
+      if (preferredIndustries.length === 0) {
+        setStepError('Please select at least 1 preferred industry.');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (!validateStep(step)) return;
+    if (step < 2) {
+      setStep((s) => (s + 1) as ProfileStep);
+    }
+  };
+
+  const handleBack = () => {
+    setStepError(null);
+    if (step > 0) {
+      setStep((s) => (s - 1) as ProfileStep);
+    }
+  };
+
+  const handleStepClick = (target: ProfileStep) => {
+    if (target < step) {
+      setStepError(null);
+      setStep(target);
+      return;
+    }
+    // Validate sequential steps up to target
+    for (let i = step; i < target; i++) {
+      if (!validateStep(i as ProfileStep)) return;
+    }
+    setStep(target);
+  };
+
+  const handleSave = async (redirectToDiscover = false) => {
+    if (!validateStep(0)) {
+      setStep(0);
+      return;
+    }
+    if (!validateStep(1)) {
+      setStep(1);
+      return;
+    }
+    if (!validateStep(2)) {
+      setStep(2);
+      return;
+    }
+
     setSaving(true);
     setMessage(null);
+    setStepError(null);
     try {
       const res = await fetch('/api/profile', {
         method: 'PUT',
@@ -211,7 +293,7 @@ export function ProfileClient() {
         body: JSON.stringify({
           full_name: fullName,
           headline,
-          education,
+          education: education || `${degree}, ${university} (${graduationYear})`,
           degree,
           university,
           graduation_year: graduationYear,
@@ -236,11 +318,15 @@ export function ProfileClient() {
       if (!res.ok) {
         setMessage({ type: 'error', text: data.error || 'Failed to save profile' });
       } else {
+        setParsedPreviewInfo(null);
+        if (redirectToDiscover) {
+          router.push('/discover');
+          return;
+        }
         setMessage({
           type: 'success',
           text: 'Profile saved! Founder match rankings are updated.',
         });
-        setParsedPreviewInfo(null);
       }
     } catch {
       setMessage({ type: 'error', text: 'Failed to save profile' });
@@ -259,53 +345,35 @@ export function ProfileClient() {
     );
   }
 
-  const tabs: Array<{
-    id: ProfileTab;
+  const steps: Array<{
+    id: ProfileStep;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: string;
   }> = [
-    { id: 'essentials', label: 'Essentials', icon: User },
-    {
-      id: 'skills',
-      label: 'Skills & Work',
-      icon: Briefcase,
-      badge: skills.length > 0 ? String(skills.length) : undefined,
-    },
-    {
-      id: 'preferences',
-      label: 'Preferences',
-      icon: SlidersHorizontal,
-      badge: preferredRoles.length > 0 ? String(preferredRoles.length) : undefined,
-    },
+    { id: 0, label: '1. Essentials', icon: User },
+    { id: 1, label: '2. Skills & Work', icon: Briefcase },
+    { id: 2, label: '3. Preferences', icon: SlidersHorizontal },
   ];
 
   return (
-    <form onSubmit={handleSave} className="space-y-5 max-w-3xl">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSave(false);
+      }}
+      className="space-y-5 max-w-3xl pb-10"
+    >
       {/* Compact Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">My Profile</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            Complete Your Profile
+          </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            {skills.length} skills • {preferredRoles.length} target roles •{' '}
-            {preferredLocations.length > 0 ? preferredLocations.join(', ') : 'All India / Remote'}
+            Step {step + 1} of 3 • {skills.length} skills • {preferredRoles.length} target roles
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button type="submit" size="sm" disabled={saving}>
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {saving ? 'Saving...' : 'Save Profile'}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => router.push('/discover')}
-          >
-            Discover
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        <span className="text-[11px] text-slate-400">Fields marked * are required</span>
       </div>
 
       {/* Sleek Single-Row CV Quick Import */}
@@ -319,7 +387,7 @@ export function ProfileClient() {
               {resumeFilename ? `Resume: ${resumeFilename}` : 'Auto-fill from your Resume'}
             </p>
             <p className="text-[11px] text-slate-500 truncate">
-              Upload a PDF or TXT CV to extract skills, education & projects locally.
+              Upload a PDF or TXT CV to pre-fill skills, education & projects.
             </p>
           </div>
         </div>
@@ -347,95 +415,129 @@ export function ProfileClient() {
 
       {message && (
         <div
-          className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+          className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             message.type === 'success'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
               : 'border-rose-200 bg-rose-50 text-rose-800'
           }`}
         >
-          {message.text}
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{message.text}</span>
         </div>
       )}
 
-      {/* Clean Tab Bar */}
-      <div className="flex items-center gap-1 border-b border-slate-200">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
+      {/* 3-Step Wizard Progress Bar */}
+      <div className="grid grid-cols-3 gap-2">
+        {steps.map((s) => {
+          const Icon = s.icon;
+          const isCurrent = step === s.id;
+          const isCompleted = step > s.id;
           return (
             <button
-              key={tab.id}
+              key={s.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`relative flex items-center gap-2 px-4 py-2.5 text-xs font-medium transition-colors ${
-                active ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-900'
+              onClick={() => handleStepClick(s.id)}
+              className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all ${
+                isCurrent
+                  ? 'border-indigo-600 bg-indigo-50/70 text-indigo-700 shadow-xs'
+                  : isCompleted
+                    ? 'border-emerald-200 bg-emerald-50/50 text-emerald-700 hover:bg-emerald-50'
+                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{tab.label}</span>
-              {tab.badge && (
-                <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                  {tab.badge}
-                </span>
+              {isCompleted ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              ) : (
+                <Icon className="h-3.5 w-3.5 shrink-0" />
               )}
-              {active && (
-                <motion.span
-                  layoutId="profile-active-tab"
-                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                  className="absolute inset-x-0 -bottom-px h-0.5 bg-indigo-600"
-                />
-              )}
+              <span className="truncate">{s.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Tab Content */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      {/* Step Content Card */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-5">
+        {stepError && (
+          <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{stepError}</span>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
-          {activeTab === 'essentials' && (
+          {step === 0 && (
             <motion.div
-              key="essentials"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              key="step-0"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
               transition={{ duration: 0.16 }}
               className="grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Full Name</label>
-                <Input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                <label className="text-xs font-medium text-slate-700">
+                  Full Name <span className="text-rose-500">*</span>
+                </label>
+                <Input
+                  value={fullName}
+                  onChange={(e) => {
+                    setStepError(null);
+                    setFullName(e.target.value);
+                  }}
+                  placeholder="e.g. Fardeen"
+                />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Headline</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Headline <span className="text-rose-500">*</span>
+                </label>
                 <Input
                   placeholder="e.g. Full-Stack & AI Builder"
                   value={headline}
-                  onChange={(e) => setHeadline(e.target.value)}
+                  onChange={(e) => {
+                    setStepError(null);
+                    setHeadline(e.target.value);
+                  }}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Degree</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Degree <span className="text-rose-500">*</span>
+                </label>
                 <Input
-                  placeholder="e.g. B.Tech Computer Science"
+                  placeholder="e.g. B.Tech Computer Science / BCA"
                   value={degree}
-                  onChange={(e) => setDegree(e.target.value)}
+                  onChange={(e) => {
+                    setStepError(null);
+                    setDegree(e.target.value);
+                  }}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">University / College</label>
+                <label className="text-xs font-medium text-slate-700">
+                  University / College <span className="text-rose-500">*</span>
+                </label>
                 <Input
-                  placeholder="e.g. NIT Trichy"
+                  placeholder="e.g. Manipal University Jaipur"
                   value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
+                  onChange={(e) => {
+                    setStepError(null);
+                    setUniversity(e.target.value);
+                  }}
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-700">Graduation Year</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Graduation Year <span className="text-rose-500">*</span>
+                </label>
                 <Input
                   placeholder="e.g. 2026"
                   value={graduationYear}
-                  onChange={(e) => setGraduationYear(e.target.value)}
+                  onChange={(e) => {
+                    setStepError(null);
+                    setGraduationYear(e.target.value);
+                  }}
                 />
               </div>
               <div className="space-y-1.5">
@@ -452,7 +554,7 @@ export function ProfileClient() {
               <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs font-medium text-slate-700">Education Summary</label>
                 <Input
-                  placeholder="e.g. B.Tech CSE, NIT Trichy (2026)"
+                  placeholder="e.g. BCA, Manipal University Jaipur (2023)"
                   value={education}
                   onChange={(e) => setEducation(e.target.value)}
                 />
@@ -469,18 +571,20 @@ export function ProfileClient() {
             </motion.div>
           )}
 
-          {activeTab === 'skills' && (
+          {step === 1 && (
             <motion.div
-              key="skills"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              key="step-1"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
               transition={{ duration: 0.16 }}
               className="space-y-6"
             >
               {/* Skills + Quick Pick Chips */}
               <div className="space-y-2.5">
-                <label className="text-xs font-medium text-slate-700">Technical & Product Skills</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Technical & Product Skills <span className="text-rose-500">*</span>
+                </label>
                 <div className="flex gap-2">
                   <Input
                     placeholder="Add a skill (press Enter)"
@@ -502,14 +606,16 @@ export function ProfileClient() {
                   </Button>
                 </div>
 
-                {/* Quick-add popular skills */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span className="text-[11px] text-slate-400 mr-1">Quick add:</span>
                   {QUICK_SKILLS.filter((qs) => !skills.includes(qs)).map((qs) => (
                     <button
                       key={qs}
                       type="button"
-                      onClick={() => setSkills([...skills, qs])}
+                      onClick={() => {
+                        setStepError(null);
+                        setSkills([...skills, qs]);
+                      }}
                       className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
                     >
                       + {qs}
@@ -586,7 +692,7 @@ export function ProfileClient() {
                 <label className="text-xs font-medium text-slate-700">Notable Projects</label>
                 <div className="flex gap-2">
                   <Input
-                    placeholder="e.g. Built an open-source AI agent sandbox in TypeScript"
+                    placeholder="e.g. Built Medibook MERN SaaS platform for clinic operations"
                     value={projectInput}
                     onChange={(e) => setProjectInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -718,17 +824,19 @@ export function ProfileClient() {
             </motion.div>
           )}
 
-          {activeTab === 'preferences' && (
+          {step === 2 && (
             <motion.div
-              key="preferences"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              key="step-2"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
               transition={{ duration: 0.16 }}
               className="space-y-5"
             >
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-700">Preferred Roles</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Preferred Roles <span className="text-rose-500">*</span>
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {ROLE_SUGGESTIONS.map((role) => {
                     const active = preferredRoles.includes(role);
@@ -751,7 +859,9 @@ export function ProfileClient() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-700">Preferred Industries</label>
+                <label className="text-xs font-medium text-slate-700">
+                  Preferred Industries <span className="text-rose-500">*</span>
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {INDUSTRY_OPTIONS.map((ind) => {
                     const active = preferredIndustries.includes(ind);
@@ -831,6 +941,42 @@ export function ProfileClient() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Bottom Wizard Navigation & Save Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <div>
+            {step > 0 && (
+              <Button type="button" variant="outline" onClick={handleBack}>
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 justify-end">
+            {step < 2 ? (
+              <Button type="button" onClick={handleNext}>
+                Next: {step === 0 ? 'Skills & Work' : 'Preferences'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            ) : (
+              <>
+                <Button type="submit" variant="outline" disabled={saving}>
+                  <CheckCircle2 className="h-4 w-4" />
+                  {saving ? 'Saving...' : 'Save Profile'}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => handleSave(true)}
+                >
+                  {saving ? 'Saving...' : 'Save & Discover Founders'}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
       </div>
     </form>
   );
